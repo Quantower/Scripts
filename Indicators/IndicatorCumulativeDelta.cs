@@ -107,13 +107,11 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
         get
         {
             if (this.customRangeStartTime == default)
-            {
-                var session = this.GetFullDayTimeInterval(this.GetTimeZone());
-                this.customRangeStartTime = session.From;
-            }
-            return Core.Instance.TimeUtils.ConvertFromUTCToTimeZone(this.customRangeStartTime, this.GetTimeZone());
+                this.customRangeStartTime = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Local);
+
+            return this.customRangeStartTime;
         }
-        set => this.customRangeStartTime = value;
+        set => this.customRangeStartTime = DateTime.SpecifyKind(value, DateTimeKind.Local);
     }
     private DateTime customRangeStartTime;
 
@@ -122,14 +120,11 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
         get
         {
             if (this.customRangeEndTime == default)
-            {
-                var session = this.GetFullDayTimeInterval(this.GetTimeZone());
-                this.customRangeEndTime = session.To;
-            }
+                this.customRangeEndTime = DateTime.SpecifyKind(DateTime.Today.AddDays(1).AddSeconds(-1), DateTimeKind.Local);
 
-            return Core.Instance.TimeUtils.ConvertFromUTCToTimeZone(this.customRangeEndTime, this.GetTimeZone());
+            return this.customRangeEndTime;
         }
-        set => this.customRangeEndTime = value;
+        set => this.customRangeEndTime = DateTime.SpecifyKind(value, DateTimeKind.Local);
     }
     private DateTime customRangeEndTime;
 
@@ -138,10 +133,10 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
         get
         {
             if (this.byPeriodResetTime == default)
-                this.byPeriodResetTime = DateTime.Today; // 00:00
-            return Core.Instance.TimeUtils.ConvertFromUTCToTimeZone(this.byPeriodResetTime, this.GetTimeZone());
+                this.byPeriodResetTime = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Local); // 00:00
+            return this.byPeriodResetTime;
         }
-        set => this.byPeriodResetTime = value;
+        set => this.byPeriodResetTime = DateTime.SpecifyKind(value, DateTimeKind.Local);
     }
     private DateTime byPeriodResetTime;
     public Period ResetPeriod { get; private set; }
@@ -220,6 +215,10 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
 
     protected override void OnInit()
     {
+        this.CustomRangeStartTime = DateTime.SpecifyKind(this.CustomRangeStartTime, DateTimeKind.Local);
+        this.CustomRangeEndTime = DateTime.SpecifyKind(this.CustomRangeEndTime, DateTimeKind.Local);
+        this.ByPeriodResetTime = DateTime.SpecifyKind(this.ByPeriodResetTime, DateTimeKind.Local);
+
         var timeZone = this.GetTimeZone();
 
         this.fullDaySessionContainer = new CustomSessionsContainer("FullDaySession", timeZone, new CustomSession[]
@@ -492,10 +491,9 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
 
             if (holder.TryGetValue(CUSTOM_OPEN_SESSION_NAME_SI, out item))
             {
-                var newValue = Core.Instance.TimeUtils.ConvertFromTimeZoneToUTC(item.GetValue<DateTime>(), this.GetTimeZone());
-                var timeZoneTime = Core.Instance.TimeUtils.ConvertFromUTCToTimeZone(newValue, this.GetTimeZone());
+                var newValue = Core.Instance.TimeUtils.ConvertFromUTCToTimeZone(item.GetValue<DateTime>(), this.GetTimeZone());
 
-                if (this.CustomRangeStartTime != timeZoneTime)
+                if (this.CustomRangeStartTime != newValue)
                 {
                     this.CustomRangeStartTime = newValue;
                     needRefresh |= item.ValueChangingReason == SettingItemValueChangingReason.Manually;
@@ -504,10 +502,9 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
 
             if (holder.TryGetValue(CUSTOM_CLOSE_SESSION_NAME_SI, out item))
             {
-                var newValue = Core.Instance.TimeUtils.ConvertFromTimeZoneToUTC(item.GetValue<DateTime>(), this.GetTimeZone());
-                var timeZoneTime = Core.Instance.TimeUtils.ConvertFromUTCToTimeZone(newValue, this.GetTimeZone());
+                var newValue = Core.Instance.TimeUtils.ConvertFromUTCToTimeZone(item.GetValue<DateTime>(), this.GetTimeZone());
 
-                if (this.CustomRangeEndTime != timeZoneTime)
+                if (this.CustomRangeEndTime != newValue)
                 {
                     this.CustomRangeEndTime = newValue;
                     needRefresh |= item.ValueChangingReason == SettingItemValueChangingReason.Manually;
@@ -604,10 +601,9 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
             }
             if (holder.TryGetValue(RESET_TIME_NAME_SI, out item))
             {
-                var newValue = Core.Instance.TimeUtils.ConvertFromTimeZoneToUTC(item.GetValue<DateTime>(), this.GetTimeZone());
-                var timeZoneTime = Core.Instance.TimeUtils.ConvertFromUTCToTimeZone(newValue, this.GetTimeZone());
+                var newValue = Core.Instance.TimeUtils.ConvertFromUTCToTimeZone(item.GetValue<DateTime>(), this.GetTimeZone());
 
-                if (this.ByPeriodResetTime != timeZoneTime)
+                if (this.ByPeriodResetTime != newValue)
                 {
                     this.ByPeriodResetTime = newValue;
                     needRefresh |= item.ValueChangingReason == SettingItemValueChangingReason.Manually;
@@ -1063,13 +1059,6 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
             this.SetValue(this.ma.GetValue(offset), 2, offset);
     }
 
-    private Interval<DateTime> GetFullDayTimeInterval(TradingPlatform.BusinessLayer.TimeZone timeZone)
-    {
-        var openTime = new DateTime(DateTime.UtcNow.Date.Ticks, DateTimeKind.Unspecified);
-        var closeTime = new DateTime(DateTime.UtcNow.Date.AddDays(-1).Ticks, DateTimeKind.Unspecified);
-
-        return new Interval<DateTime>(Core.Instance.TimeUtils.ConvertFromTimeZoneToUTC(openTime, timeZone), Core.Instance.TimeUtils.ConvertFromTimeZoneToUTC(closeTime, timeZone));
-    }
     private TradingPlatform.BusinessLayer.TimeZone GetTimeZone()
     {
         return this.CurrentChart?.CurrentTimeZone ?? Core.Instance.TimeUtils.SelectedTimeZone;
