@@ -207,7 +207,7 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
         this.DeltaSourceType = CumulativeDeltaSourceType.Volume;
         this.SessionMode = CumulativeDeltaSessionMode.ByPeriod;
         this.ResetPeriod = Period.DAY1;
-        this.ByPeriodResetTime = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Local).ToUniversalTime();
+        this.ByPeriodResetTime = Core.Instance.TimeUtils.ConvertFromSelectedTimeZoneToUTC(DateTime.SpecifyKind(this.ByPeriodResetTime, DateTimeKind.Local));
 
         this.SeparateWindow = true;
     }
