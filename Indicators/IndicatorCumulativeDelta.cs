@@ -107,11 +107,11 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
         get
         {
             if (this.customRangeStartTime == default)
-                this.customRangeStartTime = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Local);
+                this.customRangeStartTime = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Utc);
 
             return this.customRangeStartTime;
         }
-        set => this.customRangeStartTime = DateTime.SpecifyKind(value, DateTimeKind.Local);
+        set => this.customRangeStartTime = DateTime.SpecifyKind(value, DateTimeKind.Utc);
     }
     private DateTime customRangeStartTime;
 
@@ -120,11 +120,11 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
         get
         {
             if (this.customRangeEndTime == default)
-                this.customRangeEndTime = DateTime.SpecifyKind(DateTime.Today.AddDays(1).AddSeconds(-1), DateTimeKind.Local);
+                this.customRangeEndTime = DateTime.SpecifyKind(DateTime.Today.AddDays(1).AddSeconds(-1), DateTimeKind.Utc);
 
             return this.customRangeEndTime;
         }
-        set => this.customRangeEndTime = DateTime.SpecifyKind(value, DateTimeKind.Local);
+        set => this.customRangeEndTime = DateTime.SpecifyKind(value, DateTimeKind.Utc);
     }
     private DateTime customRangeEndTime;
 
@@ -133,10 +133,10 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
         get
         {
             if (this.byPeriodResetTime == default)
-                this.byPeriodResetTime = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Local); // 00:00
+                this.byPeriodResetTime = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Utc); // 00:00
             return this.byPeriodResetTime;
         }
-        set => this.byPeriodResetTime = DateTime.SpecifyKind(value, DateTimeKind.Local);
+        set => this.byPeriodResetTime = DateTime.SpecifyKind(value, DateTimeKind.Utc);
     }
     private DateTime byPeriodResetTime;
     public Period ResetPeriod { get; private set; }
@@ -207,6 +207,7 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
         this.DeltaSourceType = CumulativeDeltaSourceType.Volume;
         this.SessionMode = CumulativeDeltaSessionMode.ByPeriod;
         this.ResetPeriod = Period.DAY1;
+        this.ByPeriodResetTime = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Local).ToUniversalTime();
 
         this.SeparateWindow = true;
     }
@@ -215,11 +216,12 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
 
     protected override void OnInit()
     {
-        this.CustomRangeStartTime = DateTime.SpecifyKind(this.CustomRangeStartTime, DateTimeKind.Local);
-        this.CustomRangeEndTime = DateTime.SpecifyKind(this.CustomRangeEndTime, DateTimeKind.Local);
-        this.ByPeriodResetTime = DateTime.SpecifyKind(this.ByPeriodResetTime, DateTimeKind.Local);
+        this.CustomRangeStartTime = DateTime.SpecifyKind(this.CustomRangeStartTime, DateTimeKind.Utc);
+        this.CustomRangeEndTime = DateTime.SpecifyKind(this.CustomRangeEndTime, DateTimeKind.Utc);
+        this.ByPeriodResetTime = DateTime.SpecifyKind(this.ByPeriodResetTime, DateTimeKind.Utc);
 
         var timeZone = this.GetTimeZone();
+        var utcTimeZone = this.GetUtcTimeZone();
 
         this.fullDaySessionContainer = new CustomSessionsContainer("FullDaySession", timeZone, new CustomSession[]
         {
@@ -230,12 +232,12 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
         {
             case CumulativeDeltaSessionMode.CustomRange:
                 {
-                    this.customSessionContainer = new CustomSessionsContainer("CustomSession", timeZone, new CustomSession[]
+                    this.customSessionContainer = new CustomSessionsContainer("CustomSession", utcTimeZone, new CustomSession[]
                     {
                 this.CreateCustomSession(
                     this.CustomRangeStartTime.TimeOfDay,
                     this.CustomRangeEndTime.TimeOfDay,
-                    timeZone.TimeZoneInfo)
+                    utcTimeZone.TimeZoneInfo)
                     });
                     break;
                 }
@@ -244,12 +246,12 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
                 {
                     var resetTime = this.ByPeriodResetTime.TimeOfDay;
 
-                    this.byPeriodSessionContainer = new CustomSessionsContainer("ByPeriodSession", timeZone, new CustomSession[]
+                    this.byPeriodSessionContainer = new CustomSessionsContainer("ByPeriodSession", utcTimeZone, new CustomSession[]
                     {
                 this.CreateCustomSession(
                     resetTime,
                     this.GetByPeriodSessionCloseTime(resetTime),
-                    timeZone.TimeZoneInfo)
+                    utcTimeZone.TimeZoneInfo)
                     });
                     break;
                 }
@@ -491,22 +493,22 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
 
             if (holder.TryGetValue(CUSTOM_OPEN_SESSION_NAME_SI, out item))
             {
-                var newValue = Core.Instance.TimeUtils.ConvertFromUTCToTimeZone(item.GetValue<DateTime>(), this.GetTimeZone());
+                var newValue = item.GetValue<DateTime>();
 
-                if (this.CustomRangeStartTime != newValue)
+                if (this.CustomRangeStartTime.TimeOfDay != newValue.TimeOfDay)
                 {
-                    this.CustomRangeStartTime = newValue;
+                    this.CustomRangeStartTime = new DateTime(newValue.Ticks, DateTimeKind.Utc);
                     needRefresh |= item.ValueChangingReason == SettingItemValueChangingReason.Manually;
                 }
             }
 
             if (holder.TryGetValue(CUSTOM_CLOSE_SESSION_NAME_SI, out item))
             {
-                var newValue = Core.Instance.TimeUtils.ConvertFromUTCToTimeZone(item.GetValue<DateTime>(), this.GetTimeZone());
+                var newValue = item.GetValue<DateTime>();
 
-                if (this.CustomRangeEndTime != newValue)
+                if (this.CustomRangeEndTime.TimeOfDay != newValue.TimeOfDay)
                 {
-                    this.CustomRangeEndTime = newValue;
+                    this.CustomRangeEndTime = new DateTime(newValue.Ticks, DateTimeKind.Utc);
                     needRefresh |= item.ValueChangingReason == SettingItemValueChangingReason.Manually;
                 }
             }
@@ -601,11 +603,11 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
             }
             if (holder.TryGetValue(RESET_TIME_NAME_SI, out item))
             {
-                var newValue = Core.Instance.TimeUtils.ConvertFromUTCToTimeZone(item.GetValue<DateTime>(), this.GetTimeZone());
+                var newValue = item.GetValue<DateTime>();
 
-                if (this.ByPeriodResetTime != newValue)
+                if (this.ByPeriodResetTime.TimeOfDay != newValue.TimeOfDay)
                 {
-                    this.ByPeriodResetTime = newValue;
+                    this.ByPeriodResetTime = new DateTime(newValue.Ticks, DateTimeKind.Utc);
                     needRefresh |= item.ValueChangingReason == SettingItemValueChangingReason.Manually;
                 }
             }
@@ -652,7 +654,7 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
                 {
                     CalculatePriceLevels = false,
                     SessionsContainer = this.SessionContainer,
-                    TimeZone = this.GetTimeZone()
+                    TimeZone = this.GetCalculationTimeZone()
                 });
 
             volumeProgress?.Wait(token);
@@ -1005,7 +1007,7 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
                 time,
                 this.GetStepPeriod(),
                 sessionContainer,
-                this.GetTimeZone());
+                this.GetCalculationTimeZone());
         }
         else if (!this.intervalGenerator.Current.Contains(time))
             this.intervalGenerator.MoveUntil(time);
@@ -1062,6 +1064,18 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
     private TradingPlatform.BusinessLayer.TimeZone GetTimeZone()
     {
         return this.CurrentChart?.CurrentTimeZone ?? Core.Instance.TimeUtils.SelectedTimeZone;
+    }
+    private TradingPlatform.BusinessLayer.TimeZone GetUtcTimeZone()
+    {
+        return new TradingPlatform.BusinessLayer.TimeZone(TimeZoneType.Specific, TimeZoneInfo.Utc);
+    }
+    private TradingPlatform.BusinessLayer.TimeZone GetCalculationTimeZone()
+    {
+        if (this.SessionMode == CumulativeDeltaSessionMode.ByPeriod ||
+            this.SessionMode == CumulativeDeltaSessionMode.CustomRange)
+            return this.GetUtcTimeZone();
+
+        return this.GetTimeZone();
     }
     private Period GetStepPeriod()
     {
