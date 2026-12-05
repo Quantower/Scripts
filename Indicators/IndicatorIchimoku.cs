@@ -62,9 +62,6 @@ public sealed class IndicatorIchimoku : Indicator, IWatchlistIndicator
     /// </summary>
     protected override void OnInit()
     {
-        this.LinesSeries[SENKOU_SPANA].TimeShift = this.KijunPeriod;
-        this.LinesSeries[SENKOU_SPANB].TimeShift = this.KijunPeriod;
-        this.LinesSeries[CHINKOU_SPAN].TimeShift = -this.KijunPeriod;
     }
 
     /// <summary>
