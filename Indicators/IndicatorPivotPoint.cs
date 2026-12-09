@@ -97,16 +97,17 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
     private const string SESSION_TEMPLATE_NAME_SI = "sessionsTemplate";
     private const string CUSTOM_OPEN_SESSION_NAME_SI = "Start time";
     private const string CUSTOM_CLOSE_SESSION_NAME_SI = "End time";
+    private const string CUSTOM_RANGE_TIME_ZONE_SI = "customRangeTimeZone";
 
     private string specifiedSessionContainerId = CHART_SESSION_CONTAINER_SELECT_ITEM;
 
     private ISessionsContainer customSessionContainer;
-    private ISessionsContainer fullDaySessionContainer;
     private ISessionsContainer selectedSessionContainer;
     private ISessionsContainer chartSessionContainer;
-    private ISessionsContainer specifiedSessionCalculationContainer;
-    private ISession specifiedMainSession;
+    private string appliedTimeZoneId;
 
+    // AllDay: null → daily bars are built by the platform using the symbol's own
+    // trading day (the same as the chart's daily candle, e.g. 17:00–16:00 CT for CME).
     private ISessionsContainer SessionContainer
     {
         get
@@ -114,47 +115,41 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
             switch (this.DailySessionType)
             {
                 case DailySessionType.SpecifiedSession:
-                    {
-                        if (this.specifiedSessionCalculationContainer != null)
-                            return this.specifiedSessionCalculationContainer;
-
-                        return this.GetSpecifiedSourceSessionContainer() ?? this.fullDaySessionContainer;
-                    }
+                    return this.GetSpecifiedSourceSessionContainer();
 
                 case DailySessionType.CustomRange:
-                    return this.customSessionContainer ?? this.fullDaySessionContainer;
+                    return this.customSessionContainer;
 
                 case DailySessionType.AllDay:
                 default:
-                    return this.fullDaySessionContainer;
+                    return null;
             }
         }
     }
-    public DateTime CustomRangeStartTime
+
+    // Custom range is stored as a time of day plus the time zone it was defined in.
+    // It is an absolute time: after a time zone change the settings show the converted value.
+    private TimeSpan customRangeStart;
+    private TimeSpan customRangeEnd;
+    private string customRangeTimeZoneId;
+
+    private TimeZoneInfo CustomRangeTimeZone
     {
         get
         {
-            if (this.customRangeStartTime == default)
-                this.customRangeStartTime = DateTime.Today;
+            if (string.IsNullOrEmpty(this.customRangeTimeZoneId))
+                this.customRangeTimeZoneId = this.GetTimeZone().TimeZoneInfo.Id;
 
-            return DateTime.SpecifyKind(this.customRangeStartTime, DateTimeKind.Local);
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById(this.customRangeTimeZoneId);
+            }
+            catch
+            {
+                return this.GetTimeZone().TimeZoneInfo;
+            }
         }
-        set => this.customRangeStartTime = value;
     }
-    private DateTime customRangeStartTime;
-
-    public DateTime CustomRangeEndTime
-    {
-        get
-        {
-            if (this.customRangeEndTime == default)
-                this.customRangeEndTime = DateTime.Today;
-
-            return DateTime.SpecifyKind(this.customRangeEndTime, DateTimeKind.Local);
-        }
-        set => this.customRangeEndTime = value;
-    }
-    private DateTime customRangeEndTime;
 
     public BasePeriod BasePeriod = BasePeriod.Day;
     public int PeriodValue = 1;
@@ -386,10 +381,6 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
     }
     private List<PivotPointCalculationResponce> pivotPeriods;
 
-    //private readonly StringFormat centerCenterSF;
-    //private readonly Brush messageBrush;
-    //private readonly Font font;
-
     public override string ShortName
     {
         get
@@ -417,161 +408,39 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
         this.Name = "Pivot Point";
         this.SeparateWindow = false;
 
-        this.PPLineOptions = CreateLineOptions(
-            enabled: true,
-            color: Color.Gray,
-            style: LineStyle.Solid,
-            width: 1);
+        this.PPLineOptions = CreateLineOptions(enabled: true, color: Color.Gray, style: LineStyle.Solid, width: 1);
 
-        this.R1LineOptions = CreateLineOptions(
-            enabled: true,
-            color: Color.Red,
-            style: LineStyle.Solid,
-            width: 1);
+        this.R1LineOptions = CreateLineOptions(enabled: true, color: Color.Red, style: LineStyle.Solid, width: 1);
+        this.R2LineOptions = CreateLineOptions(enabled: true, color: Color.Red, style: LineStyle.Solid, width: 1);
+        this.R3LineOptions = CreateLineOptions(enabled: true, color: Color.Red, style: LineStyle.Solid, width: 1);
+        this.R4LineOptions = CreateLineOptions(enabled: true, color: Color.Red, style: LineStyle.Solid, width: 1);
+        this.R5LineOptions = CreateLineOptions(enabled: true, color: Color.Red, style: LineStyle.Solid, width: 1);
+        this.R6LineOptions = CreateLineOptions(enabled: true, color: Color.Red, style: LineStyle.Solid, width: 1);
 
-        this.R2LineOptions = CreateLineOptions(
-            enabled: true,
-            color: Color.Red,
-            style: LineStyle.Solid,
-            width: 1);
+        this.S1LineOptions = CreateLineOptions(enabled: true, color: Color.DodgerBlue, style: LineStyle.Solid, width: 1);
+        this.S2LineOptions = CreateLineOptions(enabled: true, color: Color.DodgerBlue, style: LineStyle.Solid, width: 1);
+        this.S3LineOptions = CreateLineOptions(enabled: true, color: Color.DodgerBlue, style: LineStyle.Solid, width: 1);
+        this.S4LineOptions = CreateLineOptions(enabled: true, color: Color.DodgerBlue, style: LineStyle.Solid, width: 1);
+        this.S5LineOptions = CreateLineOptions(enabled: true, color: Color.DodgerBlue, style: LineStyle.Solid, width: 1);
+        this.S6LineOptions = CreateLineOptions(enabled: true, color: Color.DodgerBlue, style: LineStyle.Solid, width: 1);
 
-        this.R3LineOptions = CreateLineOptions(
-            enabled: true,
-            color: Color.Red,
-            style: LineStyle.Solid,
-            width: 1);
+        var midColor = Color.FromArgb(128, 128, 128, 128);
 
-        this.R4LineOptions = CreateLineOptions(
-            enabled: true,
-            color: Color.Red,
-            style: LineStyle.Solid,
-            width: 1);
+        this.PPR1MidLineOptions = CreateLineOptions(enabled: false, color: midColor, style: LineStyle.Dash, width: 1);
+        this.R1R2MidLineOptions = CreateLineOptions(enabled: false, color: midColor, style: LineStyle.Dash, width: 1);
+        this.R2R3MidLineOptions = CreateLineOptions(enabled: false, color: midColor, style: LineStyle.Dash, width: 1);
+        this.R3R4MidLineOptions = CreateLineOptions(enabled: false, color: midColor, style: LineStyle.Dash, width: 1);
+        this.R4R5MidLineOptions = CreateLineOptions(enabled: false, color: midColor, style: LineStyle.Dash, width: 1);
+        this.R5R6MidLineOptions = CreateLineOptions(enabled: false, color: midColor, style: LineStyle.Dash, width: 1);
 
-        this.R5LineOptions = CreateLineOptions(
-            enabled: true,
-            color: Color.Red,
-            style: LineStyle.Solid,
-            width: 1);
-
-        this.R6LineOptions = CreateLineOptions(
-            enabled: true,
-            color: Color.Red,
-            style: LineStyle.Solid,
-            width: 1);
-
-        this.S1LineOptions = CreateLineOptions(
-            enabled: true,
-            color: Color.DodgerBlue,
-            style: LineStyle.Solid,
-            width: 1);
-
-        this.S2LineOptions = CreateLineOptions(
-            enabled: true,
-            color: Color.DodgerBlue,
-            style: LineStyle.Solid,
-            width: 1);
-
-        this.S3LineOptions = CreateLineOptions(
-            enabled: true,
-            color: Color.DodgerBlue,
-            style: LineStyle.Solid,
-            width: 1);
-
-        this.S4LineOptions = CreateLineOptions(
-            enabled: true,
-            color: Color.DodgerBlue,
-            style: LineStyle.Solid,
-            width: 1);
-
-        this.S5LineOptions = CreateLineOptions(
-            enabled: true,
-            color: Color.DodgerBlue,
-            style: LineStyle.Solid,
-            width: 1);
-
-        this.S6LineOptions = CreateLineOptions(
-            enabled: true,
-            color: Color.DodgerBlue,
-            style: LineStyle.Solid,
-            width: 1);
-
-        this.PPR1MidLineOptions = CreateLineOptions(
-            enabled: false,
-            color: Color.FromArgb(128, 128, 128, 128),
-            style: LineStyle.Dash,
-            width: 1);
-
-        this.R1R2MidLineOptions = CreateLineOptions(
-            enabled: false,
-            color: Color.FromArgb(128, 128, 128, 128),
-            style: LineStyle.Dash,
-            width: 1);
-
-        this.R2R3MidLineOptions = CreateLineOptions(
-            enabled: false,
-            color: Color.FromArgb(128, 128, 128, 128),
-            style: LineStyle.Dash,
-            width: 1);
-
-        this.R3R4MidLineOptions = CreateLineOptions(
-            enabled: false,
-            color: Color.FromArgb(128, 128, 128, 128),
-            style: LineStyle.Dash,
-            width: 1);
-
-        this.R4R5MidLineOptions = CreateLineOptions(
-            enabled: false,
-            color: Color.FromArgb(128, 128, 128, 128),
-            style: LineStyle.Dash,
-            width: 1);
-
-        this.R5R6MidLineOptions = CreateLineOptions(
-            enabled: false,
-            color: Color.FromArgb(128, 128, 128, 128),
-            style: LineStyle.Dash,
-            width: 1);
-
-        this.PPS1MidLineOptions = CreateLineOptions(
-            enabled: false,
-            color: Color.FromArgb(128, 128, 128, 128),
-            style: LineStyle.Dash,
-            width: 1);
-
-        this.S1S2MidLineOptions = CreateLineOptions(
-            enabled: false,
-            color: Color.FromArgb(128, 128, 128, 128),
-            style: LineStyle.Dash,
-            width: 1);
-
-        this.S2S3MidLineOptions = CreateLineOptions(
-            enabled: false,
-            color: Color.FromArgb(128, 128, 128, 128),
-            style: LineStyle.Dash,
-            width: 1);
-
-        this.S3S4MidLineOptions = CreateLineOptions(
-            enabled: false,
-            color: Color.FromArgb(128, 128, 128, 128),
-            style: LineStyle.Dash,
-            width: 1);
-
-        this.S4S5MidLineOptions = CreateLineOptions(
-            enabled: false,
-            color: Color.FromArgb(128, 128, 128, 128),
-            style: LineStyle.Dash,
-            width: 1);
-
-        this.S5S6MidLineOptions = CreateLineOptions(
-            enabled: false,
-            color: Color.FromArgb(128, 128, 128, 128),
-            style: LineStyle.Dash,
-            width: 1);
+        this.PPS1MidLineOptions = CreateLineOptions(enabled: false, color: midColor, style: LineStyle.Dash, width: 1);
+        this.S1S2MidLineOptions = CreateLineOptions(enabled: false, color: midColor, style: LineStyle.Dash, width: 1);
+        this.S2S3MidLineOptions = CreateLineOptions(enabled: false, color: midColor, style: LineStyle.Dash, width: 1);
+        this.S3S4MidLineOptions = CreateLineOptions(enabled: false, color: midColor, style: LineStyle.Dash, width: 1);
+        this.S4S5MidLineOptions = CreateLineOptions(enabled: false, color: midColor, style: LineStyle.Dash, width: 1);
+        this.S5S6MidLineOptions = CreateLineOptions(enabled: false, color: midColor, style: LineStyle.Dash, width: 1);
 
         this.InitializeLabels();
-
-        //this.font = new Font("Tahoma", 8, FontStyle.Bold);
-        //this.centerCenterSF = new StringFormat() { LineAlignment = StringAlignment.Center, Alignment = StringAlignment.Center };
-        //this.messageBrush = new SolidBrush(Color.DodgerBlue);
     }
 
     #region Overrides
@@ -594,41 +463,33 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
             return;
 
         var timeZone = this.GetTimeZone();
-
-        this.fullDaySessionContainer = new CustomSessionsContainer(
-            "FullDaySession",
-            timeZone,
-            new[]
-            {
-                this.CreateCustomSession(TimeSpan.Zero, TimeSpan.Zero, timeZone.TimeZoneInfo)
-            });
+        this.appliedTimeZoneId = timeZone.TimeZoneInfo.Id;
 
         switch (this.DailySessionType)
         {
             case DailySessionType.CustomRange:
                 {
+                    // The absolute time of the range is converted into the chart time zone.
+                    var tzInfo = timeZone.TimeZoneInfo;
+                    var open = TimeZoneInfo.ConvertTimeFromUtc(this.CustomRangeToUtc(this.customRangeStart), tzInfo).TimeOfDay;
+                    var close = TimeZoneInfo.ConvertTimeFromUtc(this.CustomRangeToUtc(this.customRangeEnd), tzInfo).TimeOfDay;
+
                     this.customSessionContainer = new CustomSessionsContainer(
                         "CustomSession",
                         timeZone,
-                        new[]
-                        {
-                        this.CreateCustomSession(
-                            this.CustomRangeStartTime.TimeOfDay,
-                            this.CustomRangeEndTime.TimeOfDay,
-                            timeZone.TimeZoneInfo)
-                        });
+                        new[] { this.CreateCustomSession(open, close, tzInfo) });
                     break;
                 }
 
             case DailySessionType.SpecifiedSession:
                 {
+                    // The template container itself is used for aggregation:
+                    // its time zone, days and DST handling come from the platform.
                     if (!string.IsNullOrEmpty(this.specifiedSessionContainerId) &&
                         this.specifiedSessionContainerId != CHART_SESSION_CONTAINER_SELECT_ITEM)
                     {
                         this.selectedSessionContainer = Core.Instance.CustomSessions[this.specifiedSessionContainerId];
                     }
-
-                    this.PrepareSpecifiedSessionCalculationContainer(timeZone);
                     break;
                 }
 
@@ -744,10 +605,7 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
         this.ResetLabels();
 
         this.customSessionContainer = null;
-        this.fullDaySessionContainer = null;
         this.selectedSessionContainer = null;
-        this.specifiedSessionCalculationContainer = null;
-        this.specifiedMainSession = null;
 
         if (this.CurrentChart != null)
             this.CurrentChart.SettingsChanged -= this.CurrentChartOnSettingsChanged;
@@ -838,9 +696,7 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
                 SortIndex = 10,
                 Relation = dailyPeriodTypeRelation,
             });
-            //
-            var customRangeSimRelation = new SettingItemRelationVisibility("Session type", customRange);
-            var customRangeMultRelation = new SettingItemMultipleRelation(dailyPeriodTypeRelation, customRangeSimRelation);
+
             var defaultItem = new SelectItem(CHART_SESSION_CONTAINER_SELECT_ITEM);
             var items = new List<SelectItem> { defaultItem };
             items.AddRange(Core.Instance.CustomSessions.Select(s => new SelectItem(s.Name, s.Id)));
@@ -853,7 +709,9 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
                 Text = loc._("Sessions template"),
                 Relation = new SettingItemRelationVisibility("Session type", specifiedSession)
             });
-            settings.Add(new SettingItemDateTime(CUSTOM_OPEN_SESSION_NAME_SI, this.CustomRangeStartTime, 20)
+
+            // The value is passed as a UTC moment; the control shows it in the selected time zone.
+            settings.Add(new SettingItemDateTime(CUSTOM_OPEN_SESSION_NAME_SI, this.CustomRangeToUtc(this.customRangeStart), 20)
             {
                 SeparatorGroup = defaultSeparator,
                 Text = loc._("Start time"),
@@ -862,7 +720,7 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
                 Relation = new SettingItemRelationVisibility("Session type", customRange)
             });
 
-            settings.Add(new SettingItemDateTime(CUSTOM_CLOSE_SESSION_NAME_SI, this.CustomRangeEndTime, 20)
+            settings.Add(new SettingItemDateTime(CUSTOM_CLOSE_SESSION_NAME_SI, this.CustomRangeToUtc(this.customRangeEnd), 20)
             {
                 SeparatorGroup = defaultSeparator,
                 Text = loc._("End time"),
@@ -870,6 +728,15 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
                 ValueChangingBehavior = SettingItemValueChangingBehavior.WithConfirmation,
                 Relation = new SettingItemRelationVisibility("Session type", customRange)
             });
+
+            // Service setting: only persists the Custom range time zone in the workspace.
+            // Hidden: its visibility condition is never satisfied.
+            settings.Add(new SettingItemString(CUSTOM_RANGE_TIME_ZONE_SI, this.CustomRangeTimeZone.Id, 20)
+            {
+                SeparatorGroup = defaultSeparator,
+                Relation = new SettingItemRelationVisibility(BASE_PERIOD_INPUT_PARAMETER, new SelectItem("hidden", -1))
+            });
+
             settings.Add(new SettingItemInteger(RANGE_INPUT_PARAMETER, this.PeriodValue, 10)
             {
                 SeparatorGroup = defaultSeparator,
@@ -894,180 +761,45 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
             var midResistanceLineSeparator = new SettingItemSeparatorGroup("Intermediate resistance lines", -996);
             var midSupportLineSeparator = new SettingItemSeparatorGroup("Intermediate support lines", -995);
 
-            settings.Add(new SettingItemLineOptions(PP_LINE_OPTIONS_SI, this.PPLineOptions, 90)
+            void AddLine(string name, LineOptions options, int sortIndex, SettingItemSeparatorGroup group, string text)
             {
-                SeparatorGroup = pivotLineSeparator,
-                Text = "PP line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
+                settings.Add(new SettingItemLineOptions(name, options, sortIndex)
+                {
+                    SeparatorGroup = group,
+                    Text = text,
+                    ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
+                });
+            }
 
-            settings.Add(new SettingItemLineOptions(R1_LINE_OPTIONS_SI, this.R1LineOptions, 91)
-            {
-                SeparatorGroup = resistanceLineSeparator,
-                Text = "R1 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
+            AddLine(PP_LINE_OPTIONS_SI, this.PPLineOptions, 90, pivotLineSeparator, "PP line");
 
-            settings.Add(new SettingItemLineOptions(R2_LINE_OPTIONS_SI, this.R2LineOptions, 92)
-            {
-                SeparatorGroup = resistanceLineSeparator,
-                Text = "R2 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
+            AddLine(R1_LINE_OPTIONS_SI, this.R1LineOptions, 91, resistanceLineSeparator, "R1 line");
+            AddLine(R2_LINE_OPTIONS_SI, this.R2LineOptions, 92, resistanceLineSeparator, "R2 line");
+            AddLine(R3_LINE_OPTIONS_SI, this.R3LineOptions, 93, resistanceLineSeparator, "R3 line");
+            AddLine(R4_LINE_OPTIONS_SI, this.R4LineOptions, 94, resistanceLineSeparator, "R4 line");
+            AddLine(R5_LINE_OPTIONS_SI, this.R5LineOptions, 95, resistanceLineSeparator, "R5 line");
+            AddLine(R6_LINE_OPTIONS_SI, this.R6LineOptions, 96, resistanceLineSeparator, "R6 line");
 
-            settings.Add(new SettingItemLineOptions(R3_LINE_OPTIONS_SI, this.R3LineOptions, 93)
-            {
-                SeparatorGroup = resistanceLineSeparator,
-                Text = "R3 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
+            AddLine(S1_LINE_OPTIONS_SI, this.S1LineOptions, 97, supportLineSeparator, "S1 line");
+            AddLine(S2_LINE_OPTIONS_SI, this.S2LineOptions, 98, supportLineSeparator, "S2 line");
+            AddLine(S3_LINE_OPTIONS_SI, this.S3LineOptions, 99, supportLineSeparator, "S3 line");
+            AddLine(S4_LINE_OPTIONS_SI, this.S4LineOptions, 100, supportLineSeparator, "S4 line");
+            AddLine(S5_LINE_OPTIONS_SI, this.S5LineOptions, 101, supportLineSeparator, "S5 line");
+            AddLine(S6_LINE_OPTIONS_SI, this.S6LineOptions, 102, supportLineSeparator, "S6 line");
 
-            settings.Add(new SettingItemLineOptions(R4_LINE_OPTIONS_SI, this.R4LineOptions, 94)
-            {
-                SeparatorGroup = resistanceLineSeparator,
-                Text = "R4 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
+            AddLine(MID_PP_R1_LINE_OPTIONS_SI, this.PPR1MidLineOptions, 103, midResistanceLineSeparator, "PP–R1 line");
+            AddLine(MID_R1_R2_LINE_OPTIONS_SI, this.R1R2MidLineOptions, 104, midResistanceLineSeparator, "R1–R2 line");
+            AddLine(MID_R2_R3_LINE_OPTIONS_SI, this.R2R3MidLineOptions, 105, midResistanceLineSeparator, "R2–R3 line");
+            AddLine(MID_R3_R4_LINE_OPTIONS_SI, this.R3R4MidLineOptions, 106, midResistanceLineSeparator, "R3–R4 line");
+            AddLine(MID_R4_R5_LINE_OPTIONS_SI, this.R4R5MidLineOptions, 107, midResistanceLineSeparator, "R4–R5 line");
+            AddLine(MID_R5_R6_LINE_OPTIONS_SI, this.R5R6MidLineOptions, 108, midResistanceLineSeparator, "R5–R6 line");
 
-            settings.Add(new SettingItemLineOptions(R5_LINE_OPTIONS_SI, this.R5LineOptions, 95)
-            {
-                SeparatorGroup = resistanceLineSeparator,
-                Text = "R5 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(R6_LINE_OPTIONS_SI, this.R6LineOptions, 96)
-            {
-                SeparatorGroup = resistanceLineSeparator,
-                Text = "R6 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(S1_LINE_OPTIONS_SI, this.S1LineOptions, 97)
-            {
-                SeparatorGroup = supportLineSeparator,
-                Text = "S1 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(S2_LINE_OPTIONS_SI, this.S2LineOptions, 98)
-            {
-                SeparatorGroup = supportLineSeparator,
-                Text = "S2 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(S3_LINE_OPTIONS_SI, this.S3LineOptions, 99)
-            {
-                SeparatorGroup = supportLineSeparator,
-                Text = "S3 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(S4_LINE_OPTIONS_SI, this.S4LineOptions, 100)
-            {
-                SeparatorGroup = supportLineSeparator,
-                Text = "S4 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(S5_LINE_OPTIONS_SI, this.S5LineOptions, 101)
-            {
-                SeparatorGroup = supportLineSeparator,
-                Text = "S5 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(S6_LINE_OPTIONS_SI, this.S6LineOptions, 102)
-            {
-                SeparatorGroup = supportLineSeparator,
-                Text = "S6 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(MID_PP_R1_LINE_OPTIONS_SI, this.PPR1MidLineOptions, 103)
-            {
-                SeparatorGroup = midResistanceLineSeparator,
-                Text = "PP–R1 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(MID_R1_R2_LINE_OPTIONS_SI, this.R1R2MidLineOptions, 104)
-            {
-                SeparatorGroup = midResistanceLineSeparator,
-                Text = "R1–R2 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(MID_R2_R3_LINE_OPTIONS_SI, this.R2R3MidLineOptions, 105)
-            {
-                SeparatorGroup = midResistanceLineSeparator,
-                Text = "R2–R3 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(MID_R3_R4_LINE_OPTIONS_SI, this.R3R4MidLineOptions, 106)
-            {
-                SeparatorGroup = midResistanceLineSeparator,
-                Text = "R3–R4 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(MID_R4_R5_LINE_OPTIONS_SI, this.R4R5MidLineOptions, 107)
-            {
-                SeparatorGroup = midResistanceLineSeparator,
-                Text = "R4–R5 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(MID_R5_R6_LINE_OPTIONS_SI, this.R5R6MidLineOptions, 108)
-            {
-                SeparatorGroup = midResistanceLineSeparator,
-                Text = "R5–R6 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(MID_PP_S1_LINE_OPTIONS_SI, this.PPS1MidLineOptions, 109)
-            {
-                SeparatorGroup = midSupportLineSeparator,
-                Text = "PP–S1 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(MID_S1_S2_LINE_OPTIONS_SI, this.S1S2MidLineOptions, 110)
-            {
-                SeparatorGroup = midSupportLineSeparator,
-                Text = "S1–S2 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(MID_S2_S3_LINE_OPTIONS_SI, this.S2S3MidLineOptions, 111)
-            {
-                SeparatorGroup = midSupportLineSeparator,
-                Text = "S2–S3 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(MID_S3_S4_LINE_OPTIONS_SI, this.S3S4MidLineOptions, 112)
-            {
-                SeparatorGroup = midSupportLineSeparator,
-                Text = "S3–S4 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(MID_S4_S5_LINE_OPTIONS_SI, this.S4S5MidLineOptions, 113)
-            {
-                SeparatorGroup = midSupportLineSeparator,
-                Text = "S4–S5 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
-
-            settings.Add(new SettingItemLineOptions(MID_S5_S6_LINE_OPTIONS_SI, this.S5S6MidLineOptions, 114)
-            {
-                SeparatorGroup = midSupportLineSeparator,
-                Text = "S5–S6 line",
-                ExcludedStyles = new[] { LineStyle.Points, LineStyle.Histogramm }
-            });
+            AddLine(MID_PP_S1_LINE_OPTIONS_SI, this.PPS1MidLineOptions, 109, midSupportLineSeparator, "PP–S1 line");
+            AddLine(MID_S1_S2_LINE_OPTIONS_SI, this.S1S2MidLineOptions, 110, midSupportLineSeparator, "S1–S2 line");
+            AddLine(MID_S2_S3_LINE_OPTIONS_SI, this.S2S3MidLineOptions, 111, midSupportLineSeparator, "S2–S3 line");
+            AddLine(MID_S3_S4_LINE_OPTIONS_SI, this.S3S4MidLineOptions, 112, midSupportLineSeparator, "S3–S4 line");
+            AddLine(MID_S4_S5_LINE_OPTIONS_SI, this.S4S5MidLineOptions, 113, midSupportLineSeparator, "S4–S5 line");
+            AddLine(MID_S5_S6_LINE_OPTIONS_SI, this.S5S6MidLineOptions, 114, midSupportLineSeparator, "S5–S6 line");
 
             settings.Add(new SettingItemBoolean("Display labels", this.ShowLabels, 94)
             {
@@ -1183,7 +915,6 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
                 if (this.OnlyCurrentPeriod != onlyCurrent)
                 {
                     this.OnlyCurrentPeriod = onlyCurrent;
-                    // Если меняли вручную — обновим расчёты
                     needRefresh |= item.ValueChangingReason == SettingItemValueChangingReason.Manually;
                 }
             }
@@ -1237,29 +968,41 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
                     needRefresh |= item.ValueChangingReason == SettingItemValueChangingReason.Manually;
                 }
             }
+
+            // The time zone is read first: the times below are parsed in it.
+            if (holder.TryGetValue(CUSTOM_RANGE_TIME_ZONE_SI, out item) && item.Value is string tzId && !string.IsNullOrEmpty(tzId))
+                this.customRangeTimeZoneId = tzId;
+
+            // The control returns a UTC moment; convert it into the range time zone.
+            TimeSpan ToRangeTime(DateTime value)
+            {
+                var utc = value.Kind == DateTimeKind.Local
+                    ? value.ToUniversalTime()
+                    : DateTime.SpecifyKind(value, DateTimeKind.Utc);
+
+                return TimeZoneInfo.ConvertTimeFromUtc(utc, this.CustomRangeTimeZone).TimeOfDay;
+            }
+
             if (holder.TryGetValue(CUSTOM_OPEN_SESSION_NAME_SI, out item))
             {
-                var newValue = Core.Instance.TimeUtils.ConvertFromUTCToSelectedTimeZone(item.GetValue<DateTime>());
-
-                if (this.CustomRangeStartTime != newValue)
-
-                    if (this.CustomRangeStartTime.TimeOfDay != newValue.TimeOfDay)
-                    {
-                        this.CustomRangeStartTime = newValue;
-                        needRefresh |= item.ValueChangingReason == SettingItemValueChangingReason.Manually;
-                    }
+                var newStart = ToRangeTime(item.GetValue<DateTime>());
+                if (newStart != this.customRangeStart)
+                {
+                    this.customRangeStart = newStart;
+                    needRefresh |= item.ValueChangingReason == SettingItemValueChangingReason.Manually;
+                }
             }
 
             if (holder.TryGetValue(CUSTOM_CLOSE_SESSION_NAME_SI, out item))
             {
-                var newValue = Core.Instance.TimeUtils.ConvertFromUTCToSelectedTimeZone(item.GetValue<DateTime>());
-
-                if (this.CustomRangeEndTime.TimeOfDay != newValue.TimeOfDay)
+                var newEnd = ToRangeTime(item.GetValue<DateTime>());
+                if (newEnd != this.customRangeEnd)
                 {
-                    this.CustomRangeEndTime = newValue;
+                    this.customRangeEnd = newEnd;
                     needRefresh |= item.ValueChangingReason == SettingItemValueChangingReason.Manually;
                 }
             }
+
             if (holder.TryGetValue("Display price", out item) && item.Value is bool showPrice)
                 this.ShowPriceInLabels = showPrice;
             if (holder.TryGetValue("Display labels", out item) && item.Value is bool showLabels)
@@ -1533,9 +1276,7 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
             var responce = this.CalculatePivotPoint(this.history, i);
 
             if (responce != null)
-            {
                 pivotPoints.Add(responce);
-            }
         }
         pivotPoints.Reverse();
         this.pivotPeriods.Clear();
@@ -1563,7 +1304,6 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
         return this.CalculatePivotPointForInterval(
             hd,
             sourceOffset: hdOffset + 1,
-            deMarkOpenOffset: hdOffset + 2,
             startTime: periodInterval.From,
             endTime: periodInterval.To,
             isProjected: false);
@@ -1572,7 +1312,6 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
     private PivotPointCalculationResponce CalculatePivotPointForInterval(
         HistoricalData hd,
         int sourceOffset,
-        int deMarkOpenOffset,
         DateTime startTime,
         DateTime endTime,
         bool isProjected)
@@ -1665,14 +1404,8 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
 
             case CalculationMethod.DeMark:
                 {
-                    var openItem =
-                        deMarkOpenOffset >= 0 && deMarkOpenOffset < hd.Count
-                            ? hd[deMarkOpenOffset, SeekOriginHistory.End]
-                            : sourceItem;
-
-                    double open = openItem != null
-                        ? openItem[PriceType.Open]
-                        : sourceItem[PriceType.Open];
+                    // Open of the same previous bar as High/Low/Close.
+                    double open = sourceItem[PriceType.Open];
                     double x;
 
                     if (close < open)
@@ -1719,7 +1452,8 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
         if (this.pivotPeriods == null)
             this.pivotPeriods = new List<PivotPointCalculationResponce>();
 
-        int idx = this.pivotPeriods.FindIndex(pp => pp.From == last.From && pp.To == last.To);
+        // Match by start only: the end of the current bar may move while the bar grows.
+        int idx = this.pivotPeriods.FindIndex(pp => !pp.IsProjected && pp.From == last.From);
         if (idx >= 0)
             this.pivotPeriods[idx] = last;
         else
@@ -1727,10 +1461,9 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
 
         this.EnsureLatestDailySessionPeriod();
         this.UpdateLabelsFromLastPivot();
-
     }
 
-    #endregion Calculation 
+    #endregion Calculation
 
     #region Drawing
     private void DrawHLine(Graphics g, double value, Pen pen, float x1, float x2, IChartWindowCoordinatesConverter conv, Rectangle rect)
@@ -1816,13 +1549,13 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
     }
 
     private void DrawLevelLabel(
-    Graphics g,
-    Rectangle chartRect,
-    float y,
-    string text,
-    Color backColor,
-    float anchorX,
-    bool placeRight)
+        Graphics g,
+        Rectangle chartRect,
+        float y,
+        string text,
+        Color backColor,
+        float anchorX,
+        bool placeRight)
     {
         if (float.IsNaN(y) || y <= chartRect.Top || y >= chartRect.Bottom)
             return;
@@ -1841,7 +1574,7 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
 
         float x = placeRight
             ? visibleAnchorX + rightLabelGap
-            : visibleAnchorX - labelWidth - leftLabelGap+2;
+            : visibleAnchorX - labelWidth - leftLabelGap + 2;
 
         if (placeRight && x + labelWidth > chartRect.Right)
             x = visibleAnchorX - labelWidth - leftLabelGap;
@@ -1927,12 +1660,11 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
 
         return pen;
     }
-
-    //private void DrawMessage(Graphics gr, string message, Rectangle rectangle) => gr.DrawString(message, this.font, this.messageBrush, rectangle, this.centerCenterSF);
     #endregion Drawing
 
     private void History_NewHistoryItem(object sender, HistoryEventArgs e) => this.CalculateLastPeriod();
     private double Mid(double a, double b) => (a + b) * 0.5;
+
     #region Misc
     private void AbortPreviousTask()
     {
@@ -2111,8 +1843,20 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
 
     private void CurrentChartOnSettingsChanged(object sender, ChartEventArgs e)
     {
-        if (this.BasePeriod == BasePeriod.Day &&
-            this.DailySessionType == DailySessionType.SpecifiedSession &&
+        if (this.BasePeriod != BasePeriod.Day)
+            return;
+
+        // Custom range is converted into the chart time zone → recalculate when it changes.
+        // AllDay and Specified session keep their boundaries in UTC and need no recalculation.
+        if (this.DailySessionType == DailySessionType.CustomRange &&
+            this.appliedTimeZoneId != null &&
+            this.appliedTimeZoneId != this.GetTimeZone().TimeZoneInfo.Id)
+        {
+            this.Refresh();
+            return;
+        }
+
+        if (this.DailySessionType == DailySessionType.SpecifiedSession &&
             this.specifiedSessionContainerId == CHART_SESSION_CONTAINER_SELECT_ITEM)
         {
             if (this.CurrentChart?.CurrentSessionContainer == null || this.chartSessionContainer == null)
@@ -2131,166 +1875,79 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
         return this.CurrentChart?.CurrentTimeZone ?? Core.Instance.TimeUtils.SelectedTimeZone;
     }
 
-    private Interval<DateTime> GetPeriodInterval(HistoryItemBar historyItem)
+    // Custom range time of day → UTC moment on today's date in the zone where the range is defined.
+    private DateTime CustomRangeToUtc(TimeSpan timeOfDay)
     {
-        var timeZone = this.GetTimeZone();
-        DateTime itemStartUtc = DateTime.SpecifyKind(new DateTime(historyItem.TicksLeft), DateTimeKind.Utc);
-        DateTime itemEndUtc = DateTime.SpecifyKind(new DateTime(historyItem.TicksRight), DateTimeKind.Utc);
+        var tz = this.CustomRangeTimeZone;
+        var utcNow = DateTime.SpecifyKind(Core.Instance.TimeUtils.DateTimeUtcNow, DateTimeKind.Utc);
+        var local = DateTime.SpecifyKind(
+            TimeZoneInfo.ConvertTimeFromUtc(utcNow, tz).Date + timeOfDay,
+            DateTimeKind.Unspecified);
 
-        if (this.BasePeriod == BasePeriod.Day &&
-            this.TryGetDailySessionRange(out TimeSpan open, out TimeSpan close))
-        {
-            TimeSpan normalizedClose = NormalizeSessionClose(open, close);
-            DateTime itemStartLocal = TimeZoneInfo.ConvertTimeFromUtc(itemStartUtc, timeZone.TimeZoneInfo);
+        if (tz.IsInvalidTime(local)) // skipped hour of the DST transition
+            local = local.AddHours(1);
 
-            DateTime startLocal = DateTime.SpecifyKind(
-                itemStartLocal.Date + open,
-                DateTimeKind.Unspecified);
-
-            if (itemStartLocal < startLocal)
-                startLocal = startLocal.AddDays(-1);
-
-            DateTime endLocal = DateTime.SpecifyKind(
-                startLocal.Date +
-                normalizedClose +
-                TimeSpan.FromDays(Math.Max(0, this.PeriodValue - 1)),
-                DateTimeKind.Unspecified);
-
-            return new Interval<DateTime>(
-                Core.Instance.TimeUtils.ConvertFromTimeZoneToUTC(startLocal, timeZone),
-                Core.Instance.TimeUtils.ConvertFromTimeZoneToUTC(endLocal, timeZone));
-        }
-
-        if (itemEndUtc <= itemStartUtc)
-            return new Interval<DateTime>(itemStartUtc, itemStartUtc.AddDays(1));
-
-        return new Interval<DateTime>(itemStartUtc, itemEndUtc);
+        return TimeZoneInfo.ConvertTimeToUtc(local, tz);
     }
 
+    // The period boundaries are the bar boundaries: the history is already
+    // aggregated by the right session, so nothing is recomputed from calendar dates.
+    private Interval<DateTime> GetPeriodInterval(HistoryItemBar historyItem)
+    {
+        var from = DateTime.SpecifyKind(new DateTime(historyItem.TicksLeft), DateTimeKind.Utc);
+        var to = DateTime.SpecifyKind(new DateTime(historyItem.TicksRight), DateTimeKind.Utc);
+
+        if (to <= from)
+            to = from.AddDays(1);
+
+        return new Interval<DateTime>(from, to);
+    }
+
+    // Adds the current trading day if the chart already has bars for it but the
+    // pivot history does not yet. The projection is anchored to real chart bars,
+    // not to calendar days, so weekends never get a period.
     private void EnsureLatestDailySessionPeriod()
     {
+        this.pivotPeriods.RemoveAll(p => p.IsProjected);
+
         if (this.BasePeriod != BasePeriod.Day ||
-            !this.TryGetDailySessionRange(out _, out _) ||
             this.history == null ||
-            this.history.Count == 0)
+            this.history.Count == 0 ||
+            this.HistoricalData == null)
         {
             return;
         }
 
-        var newestHistoryBar = this.history[0, SeekOriginHistory.End] as HistoryItemBar;
-        if (newestHistoryBar == null)
+        if (!(this.history[0, SeekOriginHistory.End] is HistoryItemBar newestBar))
             return;
 
-        Interval<DateTime> newestInterval = this.GetPeriodInterval(newestHistoryBar);
-        Interval<DateTime> expectedInterval = this.GetExpectedLatestDailySessionInterval(newestInterval);
+        var newest = this.GetPeriodInterval(newestBar);
 
-        if (expectedInterval.To <= expectedInterval.From ||
-            expectedInterval.From <= newestInterval.From)
+        // The first chart bar that starts after the end of the newest daily period
+        // (for CME — the 17:00 CT open, including the Sunday one).
+        long firstLeft = 0;
+        for (int i = 0; i < this.HistoricalData.Count; i++)
         {
-            return;
+            long left = this.HistoricalData[i, SeekOriginHistory.End].TicksLeft;
+            if (left < newest.To.Ticks)
+                break;
+
+            firstLeft = left;
         }
 
-        int existingIndex = this.pivotPeriods.FindIndex(
-            period => period.From == expectedInterval.From &&
-                      period.To == expectedInterval.To);
+        if (firstLeft == 0)
+            return; // the current day's bar is already in the history — no projection needed
 
-        if (existingIndex >= 0)
-            return;
-
+        var from = DateTime.SpecifyKind(new DateTime(firstLeft), DateTimeKind.Utc);
         var projected = this.CalculatePivotPointForInterval(
             this.history,
             sourceOffset: 0,
-            deMarkOpenOffset: 0,
-            startTime: expectedInterval.From,
-            endTime: expectedInterval.To,
+            startTime: from,
+            endTime: from + (newest.To - newest.From),
             isProjected: true);
 
         if (projected != null)
             this.pivotPeriods.Add(projected);
-    }
-
-    private Interval<DateTime> GetExpectedLatestDailySessionInterval(
-        Interval<DateTime> newestInterval)
-    {
-        var timeZone = this.GetTimeZone();
-
-        DateTime utcNow = DateTime.SpecifyKind(
-            Core.Instance.TimeUtils.DateTimeUtcNow,
-            DateTimeKind.Utc);
-
-        DateTime localNow = TimeZoneInfo.ConvertTimeFromUtc(
-            utcNow,
-            timeZone.TimeZoneInfo);
-
-        if (!this.TryGetDailySessionRange(out TimeSpan open, out TimeSpan close))
-            return newestInterval;
-
-        bool crossesMidnight = close <= open;
-        TimeSpan normalizedClose = NormalizeSessionClose(open, close);
-
-        DateTime expectedStartLocal;
-        if (crossesMidnight)
-        {
-            expectedStartLocal = localNow.TimeOfDay >= open
-                ? localNow.Date + open
-                : localNow.Date.AddDays(-1) + open;
-        }
-        else
-        {
-            expectedStartLocal = localNow.Date + open;
-        }
-
-        expectedStartLocal = DateTime.SpecifyKind(
-            expectedStartLocal,
-            DateTimeKind.Unspecified);
-
-        DateTime newestStartUtc = DateTime.SpecifyKind(
-            newestInterval.From,
-            DateTimeKind.Utc);
-
-        DateTime newestEndUtc = DateTime.SpecifyKind(
-            newestInterval.To,
-            DateTimeKind.Utc);
-
-        DateTime newestStartLocal = TimeZoneInfo.ConvertTimeFromUtc(
-            newestStartUtc,
-            timeZone.TimeZoneInfo);
-
-        DateTime newestEndLocal = TimeZoneInfo.ConvertTimeFromUtc(
-            newestEndUtc,
-            timeZone.TimeZoneInfo);
-
-        if (expectedStartLocal >= newestStartLocal &&
-            expectedStartLocal < newestEndLocal)
-        {
-            return newestInterval;
-        }
-
-        DateTime candidateStartLocal = DateTime.SpecifyKind(
-            newestStartLocal.AddDays(Math.Max(1, this.PeriodValue)),
-            DateTimeKind.Unspecified);
-
-        DateTime candidateEndLocal = DateTime.SpecifyKind(
-            candidateStartLocal.Date +
-            normalizedClose +
-            TimeSpan.FromDays(Math.Max(0, this.PeriodValue - 1)),
-            DateTimeKind.Unspecified);
-        if (expectedStartLocal < candidateStartLocal ||
-            expectedStartLocal >= candidateEndLocal)
-        {
-            return newestInterval;
-        }
-
-        if (!this.IsSpecifiedSessionIntervalActive(candidateStartLocal, candidateEndLocal, timeZone))
-            return newestInterval;
-
-        return new Interval<DateTime>(
-            Core.Instance.TimeUtils.ConvertFromTimeZoneToUTC(
-                candidateStartLocal,
-                timeZone),
-            Core.Instance.TimeUtils.ConvertFromTimeZoneToUTC(
-                candidateEndLocal,
-                timeZone));
     }
 
     private ISessionsContainer GetSpecifiedSourceSessionContainer()
@@ -2299,111 +1956,6 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
             return this.CurrentChart?.CurrentSessionContainer;
 
         return this.selectedSessionContainer;
-    }
-
-    private void PrepareSpecifiedSessionCalculationContainer(TradingPlatform.BusinessLayer.TimeZone timeZone)
-    {
-        this.specifiedMainSession = null;
-        this.specifiedSessionCalculationContainer = null;
-
-        var sourceContainer = this.GetSpecifiedSourceSessionContainer();
-        if (sourceContainer?.ActiveSessions == null)
-            return;
-
-        this.specifiedMainSession = sourceContainer.ActiveSessions
-            .FirstOrDefault(session => session.Type == SessionType.Main)
-            ?? sourceContainer.ActiveSessions.FirstOrDefault();
-
-        if (this.specifiedMainSession == null)
-            return;
-
-        TimeSpan open = this.specifiedMainSession.OpenTime;
-        TimeSpan close = this.specifiedMainSession.CloseTime;
-
-        this.specifiedSessionCalculationContainer = new CustomSessionsContainer(
-            "SpecifiedSessionCalculation",
-            timeZone,
-            new[]
-            {
-                this.CreateCustomSession(open, close, timeZone.TimeZoneInfo)
-            });
-    }
-
-    private bool TryGetDailySessionRange(out TimeSpan open, out TimeSpan close)
-    {
-        open = TimeSpan.Zero;
-        close = TimeSpan.Zero;
-
-        switch (this.DailySessionType)
-        {
-            case DailySessionType.AllDay:
-                return true;
-
-            case DailySessionType.CustomRange:
-                open = this.CustomRangeStartTime.TimeOfDay;
-                close = this.CustomRangeEndTime.TimeOfDay;
-                return true;
-
-            case DailySessionType.SpecifiedSession:
-                {
-                    if (this.specifiedMainSession == null)
-                    {
-                        var sourceContainer = this.GetSpecifiedSourceSessionContainer();
-                        if (sourceContainer?.ActiveSessions != null)
-                        {
-                            this.specifiedMainSession = sourceContainer.ActiveSessions
-                                .FirstOrDefault(session => session.Type == SessionType.Main)
-                                ?? sourceContainer.ActiveSessions.FirstOrDefault();
-                        }
-                    }
-
-                    if (this.specifiedMainSession == null)
-                        return false;
-
-                    open = this.specifiedMainSession.OpenTime;
-                    close = this.specifiedMainSession.CloseTime;
-                    return true;
-                }
-
-            default:
-                return false;
-        }
-    }
-
-    private bool IsSpecifiedSessionIntervalActive(
-        DateTime startLocal,
-        DateTime endLocal,
-        TradingPlatform.BusinessLayer.TimeZone timeZone)
-    {
-        if (this.DailySessionType != DailySessionType.SpecifiedSession ||
-            this.specifiedMainSession == null)
-        {
-            return true;
-        }
-
-        if (endLocal <= startLocal)
-            return false;
-
-        if (!this.TryGetDailySessionRange(out TimeSpan open, out TimeSpan close))
-            return false;
-
-        TimeSpan normalizedClose = NormalizeSessionClose(open, close);
-        DateTime firstSessionEndLocal = DateTime.SpecifyKind(
-            startLocal.Date + normalizedClose,
-            DateTimeKind.Unspecified);
-
-        if (firstSessionEndLocal <= startLocal)
-            return false;
-
-        DateTime probeLocal = DateTime.SpecifyKind(
-            startLocal + TimeSpan.FromTicks((firstSessionEndLocal - startLocal).Ticks / 2),
-            DateTimeKind.Unspecified);
-
-        DateTime probeUtc = Core.Instance.TimeUtils.ConvertFromTimeZoneToUTC(
-            probeLocal,
-            timeZone);
-
-        return this.specifiedMainSession.ContainsDate(probeUtc);
     }
 
     private static TimeSpan NormalizeSessionClose(TimeSpan open, TimeSpan close)
