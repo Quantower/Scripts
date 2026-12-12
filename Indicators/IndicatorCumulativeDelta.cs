@@ -808,8 +808,27 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
             if (sessionContainer == null || !sessionContainer.ContainsDate(time))
             {
                 this.currentAreaBuider?.Reset();
+                this.ClearBar(offset);
                 return;
             }
+        }
+
+        var total = this.GetVolumeAnalysisTotal(offset);
+        if (total == null)
+        {
+            if (trackPending && offset > 0)
+            {
+                int barIndex = this.GetAbsoluteBarIndex(offset);
+
+                if (this.earliestPendingBarIndex < 0 ||
+                    barIndex < this.earliestPendingBarIndex)
+                {
+                    this.earliestPendingBarIndex = barIndex;
+                }
+            }
+
+            this.ClearBar(offset);
+            return;
         }
 
 
@@ -832,27 +851,7 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
         }
 
 
-        double previousClose = 0d;
-
-        if (!this.IsStartOfAccumulationRange(offset, range) && offset + 1 < this.Count)
-        {
-            double value = this.LinesSeries[1].GetValue(offset + 1);
-
-            if (!double.IsNaN(value) && !double.IsInfinity(value))
-                previousClose = value;
-        }
-
-        var total = this.GetVolumeAnalysisTotal(offset);
-        if (trackPending && offset > 0 && total == null)
-        {
-            int barIndex = this.GetAbsoluteBarIndex(offset);
-
-            if (this.earliestPendingBarIndex < 0 ||
-                barIndex < this.earliestPendingBarIndex)
-            {
-                this.earliestPendingBarIndex = barIndex;
-            }
-        }
+        double previousClose = this.GetPreviousClose(offset, range);
 
 
         this.currentAreaBuider.Calculate(previousClose, total);
@@ -864,28 +863,21 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
             this.currentAreaBuider.Bar.Close,
             offset);
 
-        if (total != null)
+        bool isUpColor = this.closeLineСoloringOption switch
         {
-            bool isUpColor = this.closeLineСoloringOption switch
-            {
-                CloseLineColorOption.Sign => this.currentAreaBuider.Bar.Close > 0,
+            CloseLineColorOption.Sign => this.currentAreaBuider.Bar.Close > 0,
 
-                CloseLineColorOption.Delta =>
-                    (this.DeltaSourceType == CumulativeDeltaSourceType.Volume && total.Delta > 0) ||
-                    (this.DeltaSourceType == CumulativeDeltaSourceType.Trades &&
-                     (total.BuyTrades - total.SellTrades) > 0),
+            CloseLineColorOption.Delta =>
+                (this.DeltaSourceType == CumulativeDeltaSourceType.Volume && total.Delta > 0) ||
+                (this.DeltaSourceType == CumulativeDeltaSourceType.Trades &&
+                 (total.BuyTrades - total.SellTrades) > 0),
 
-                _ => true,
-            };
+            _ => true,
+        };
 
-            this.LinesSeries[1].SetMarker(
-                offset,
-                isUpColor ? this.upLineColor : this.downLineColor);
-        }
-        else
-        {
-            this.LinesSeries[1].RemoveMarker(offset);
-        }
+        this.LinesSeries[1].SetMarker(
+            offset,
+            isUpColor ? this.upLineColor : this.downLineColor);
 
         if (this.Count > offset && this.Count > this.MAPeriod)
         {
@@ -915,6 +907,16 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
                     break;
             }
         }
+    }
+
+    private void ClearBar(int offset)
+    {
+        this.SetValue(double.NaN, 0, offset);
+        this.SetValue(double.NaN, 1, offset);
+        this.SetValue(double.NaN, 2, offset);
+
+        this.LinesSeries[1].RemoveMarker(offset);
+        this.LinesSeries[2].RemoveMarker(offset);
     }
 
     private int GetAbsoluteBarIndex(int offset)
@@ -1023,17 +1025,21 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
         }
     }
 
-    private bool IsStartOfAccumulationRange(int offset, Interval<DateTime> currentRange)
+    private double GetPreviousClose(int offset, Interval<DateTime> currentRange)
     {
-        if (offset + 1 >= this.Count)
-            return true;
+        for (int i = offset + 1; i < this.Count; i++)
+        {
+            if (this.SessionMode != CumulativeDeltaSessionMode.FullHistory &&
+                !currentRange.Contains(this.HistoricalData[i].TimeLeft))
+                break;
 
-        if (this.SessionMode == CumulativeDeltaSessionMode.FullHistory)
-            return false;
+            double value = this.LinesSeries[1].GetValue(i);
 
-        DateTime previousTime = this.HistoricalData[offset + 1].TimeLeft;
+            if (!double.IsNaN(value) && !double.IsInfinity(value))
+                return value;
+        }
 
-        return !currentRange.Contains(previousTime);
+        return 0d;
     }
 
     private bool IsAreaBuilderCompatible(AreaBuilder areaBuilder)
