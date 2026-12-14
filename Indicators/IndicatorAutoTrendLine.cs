@@ -38,6 +38,7 @@ namespace Trend
         {
             this.Name = "Auto Trend Line";
             this.SeparateWindow = false;
+            this.Folder = "Trend";
         }
 
         protected override void OnInit() => this.pivots.Clear();

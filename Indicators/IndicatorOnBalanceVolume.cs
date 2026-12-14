@@ -53,6 +53,7 @@ public sealed class IndicatorOnBalanceVolume : Indicator, IWatchlistIndicator
         this.AddLineSeries("OBV Line", Color.Red, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder="Volume";
     }
 
     /// <summary>

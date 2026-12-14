@@ -75,6 +75,8 @@ public sealed class IndicatorKaufmanAdaptiveMovingAverage : Indicator
         this.AddLineSeries("KAMA'Line", Color.Orange, 2, LineStyle.Solid);
         //AddLineSeries("Up'Line", Color.Gray, 1, LineStyle.Solid);
         //AddLineSeries("Down'Line", Color.Gray, 1, LineStyle.Solid);
+
+        this.Folder="Moving averages";
     }
 
     /// <summary>

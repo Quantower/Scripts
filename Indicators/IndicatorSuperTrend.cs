@@ -38,6 +38,7 @@ public class IndicatorSuperTrend : Indicator, IWatchlistIndicator
         this.Name = "SuperTrend";
         this.AddLineSeries("ST line", Color.DodgerBlue, 2, LineStyle.Solid);
         this.SeparateWindow = false;
+        this.Folder = "Trend";
     }
 
     protected override void OnInit()

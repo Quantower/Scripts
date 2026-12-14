@@ -50,6 +50,7 @@ public sealed class IndicatorSmoothedMovingAverage : Indicator, IWatchlistIndica
         this.AddLineSeries("SMMA", Color.DodgerBlue, 1, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        this.Folder="Moving averages";
     }
 
     public int MinHistoryDepths => this.MaPeriod * 2;

@@ -64,6 +64,7 @@ public sealed class IndicatorAutoregressiveFiniteImpulseResponseMovingAverage : 
         // Defines line on demand with particular parameters.
         this.AddLineSeries("AFIRMA Line", Color.Blue, 1, LineStyle.Solid);
         this.SeparateWindow = false;
+        this.Folder="Hidden";
 
         this.koef = new List<double>();
         this.val = new List<double>();

@@ -36,6 +36,7 @@ public class IndicatorBalanceOfPower : Indicator
         this.AddLineSeries("BoP Line", Color.CadetBlue, 1, LineStyle.Solid);
         this.AddLineSeries("Smoothed Line", Color.Blue, 1, LineStyle.Solid);
         this.SeparateWindow = true;
+        Folder = "Oscillators";
     }
     protected override void OnInit()
     {

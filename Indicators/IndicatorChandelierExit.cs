@@ -35,6 +35,7 @@ namespace IndicatorChandelierExit
             AddLineSeries("Buy", Color.Green, 2, LineStyle.Solid);
 
             SeparateWindow = false;
+            this.Folder = "Channels";
         }
 
         protected override void OnInit()

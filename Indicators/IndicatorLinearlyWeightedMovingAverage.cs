@@ -42,6 +42,7 @@ public sealed class IndicatorLinearlyWeightedMovingAverage : Indicator, IWatchli
         this.AddLineSeries("LWMA line", Color.Blue, 1, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        this.Folder="Moving averages";
     }
 
     /// <summary>

@@ -22,6 +22,7 @@ public class IndicatorDeltaDivergenceReversal : Indicator, IVolumeAnalysisIndica
         AddLineSeries("High", Color.IndianRed, 1, LineStyle.Points);
 
         SeparateWindow = false;
+        this.Folder = "Oscillators";
     }
     public bool IsRequirePriceLevelsCalculation => false;
 

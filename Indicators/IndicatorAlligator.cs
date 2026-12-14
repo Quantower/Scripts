@@ -111,6 +111,7 @@ public sealed class IndicatorAlligator : Indicator
         this.LinesSeries[2].TimeShift = 3;
 
         this.SeparateWindow = false;
+        this.Folder="Moving averages";
     }
 
     /// <summary>

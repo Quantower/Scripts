@@ -48,6 +48,7 @@ public sealed class IndicatorFYL : Indicator, IWatchlistIndicator
 
         // By default indicator will be applied on main window of the chart
         this.SeparateWindow = false;
+        this.Folder="Moving averages";
 
         // Defines line on demand with particular parameters.
         this.AddLineSeries("line1", Color.CadetBlue, 1, LineStyle.Solid);

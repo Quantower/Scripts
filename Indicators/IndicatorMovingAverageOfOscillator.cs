@@ -50,6 +50,7 @@ public sealed class IndicatorMovingAverageOfOscillator : Indicator, IWatchlistIn
         this.AddLineSeries("OsMA", Color.Green, 4, LineStyle.Histogramm);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     /// <summary>

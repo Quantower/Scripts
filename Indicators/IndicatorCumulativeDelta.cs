@@ -209,6 +209,7 @@ public class IndicatorCumulativeDelta : IndicatorCandleDrawBase, IVolumeAnalysis
         this.ResetPeriod = Period.DAY1;
 
         this.SeparateWindow = true;
+        this.Folder="Bars data";
     }
 
     #region Overrides

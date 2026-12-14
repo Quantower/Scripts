@@ -22,6 +22,7 @@ namespace OtherIndicators
         {
             this.Name = "Time Sessions";
             this.SeparateWindow = false;
+            this.Folder = "Other";
             this.OnBackGround = true;
 
             this.sessions = new Session[]

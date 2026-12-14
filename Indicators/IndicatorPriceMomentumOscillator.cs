@@ -37,6 +37,7 @@ public class IndicatorPriceMomentumOscillator : Indicator
         AddLineSeries("PMOLine", Color.CadetBlue, 1, LineStyle.Solid);
         AddLineSeries("Signal Lyne", Color.Orange, 1, LineStyle.Dash);
         SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     protected override void OnInit()

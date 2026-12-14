@@ -35,6 +35,7 @@ public sealed class IndicatorRLarryWilliams : Indicator, IWatchlistIndicator
         this.AddLineLevel(-80, "Lower Limit", Color.Red, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     /// <summary>

@@ -69,6 +69,7 @@ public sealed class IndicatorPriceOscillator : Indicator, IWatchlistIndicator
         this.AddLineSeries("PO'Line", Color.Blue, 1, LineStyle.Solid);
         this.AddLineLevel(0, "0'Line", Color.Gray, 1, LineStyle.Solid);
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     /// <summary>

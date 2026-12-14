@@ -204,6 +204,7 @@ public class IndicatorOpeningRange : Indicator, IWatchlistIndicator
         };
 
         this.SeparateWindow = false;
+        this.Folder = "Channels";
     }
 
     #region Overrides

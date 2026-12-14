@@ -44,6 +44,7 @@ public sealed class IndicatorSimpleMovingAverage : Indicator, IWatchlistIndicato
         this.AddLineSeries("SMA", Color.Red, 1, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        this.Folder="Moving averages";
     }
 
     /// <summary>

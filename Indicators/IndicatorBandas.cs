@@ -54,6 +54,7 @@ public class IndicatorBandas : Indicator
         this.AddLineSeries("Lower", Color.DodgerBlue, 1, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        Folder = "Oscillators";
     }
 
     #region Overrides

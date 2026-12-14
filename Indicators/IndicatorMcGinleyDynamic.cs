@@ -60,6 +60,8 @@ public sealed class IndicatorMcGinleyDynamic : Indicator, IWatchlistIndicator
 
         // Defines line on demand with particular parameters.
         this.AddLineSeries("MD", Color.DodgerBlue, 1, LineStyle.Solid);
+
+        this.Folder="Moving averages";
     }
 
     /// <summary>

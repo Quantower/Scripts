@@ -47,6 +47,7 @@ public sealed class IndicatorBBS : Indicator
         this.STDNum = 1;
 
         this.SeparateWindow = true;
+        this.Folder = "Channels";
 
         this.AddLineSeries("BBSNUM", Color.Orange, 1, LineStyle.Points);
 

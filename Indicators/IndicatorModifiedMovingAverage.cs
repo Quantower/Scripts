@@ -49,6 +49,7 @@ public sealed class IndicatorModifiedMovingAverage : Indicator, IWatchlistIndica
         this.AddLineSeries("MMA", Color.DodgerBlue, 1, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        this.Folder="Moving averages";
     }
 
     /// <summary>

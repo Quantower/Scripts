@@ -31,6 +31,7 @@ public sealed class IndicatorRateOfChange : Indicator, IWatchlistIndicator
         this.AddLineLevel(0d, "Zero", Color.Gray, 2, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     /// <summary>

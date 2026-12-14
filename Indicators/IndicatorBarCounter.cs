@@ -16,7 +16,7 @@ public class IndicatorBarCounter : Indicator
     private DateTime resetTime = new DateTime();
     private int verticalOffset = 0;
     private LabelPosition labelPosition = LabelPosition.Bottom;
-
+    
     public override string SourceCodeLink => "https://github.com/Quantower/Scripts/blob/main/Indicators/IndicatorBarCounter.cs";
 
     public IndicatorBarCounter()
@@ -25,6 +25,7 @@ public class IndicatorBarCounter : Indicator
         Name = "Bar Counter";
         SeparateWindow = false;
         labelFont = new Font("Verdana", 12);
+        this.Folder="Bars data";
     }
 
     protected override void OnInit()

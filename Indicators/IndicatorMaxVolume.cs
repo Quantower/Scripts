@@ -21,6 +21,7 @@ public class IndicatorMaxVolume : Indicator
     {
         Name = "Max Volume";
         SeparateWindow = false;
+        this.Folder="Volume";
     }
 
     protected override void OnInit()

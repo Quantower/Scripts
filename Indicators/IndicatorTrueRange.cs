@@ -28,6 +28,7 @@ public class IndicatorTrueRange : Indicator, IWatchlistIndicator
         this.AddLineSeries("TR", Color.CadetBlue, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder="Volatility";
     }
 
     protected override void OnUpdate(UpdateArgs args)

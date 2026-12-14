@@ -90,6 +90,7 @@ public class IndicatorPriceActionZones : Indicator
         this.Description = "";
 
         this.SeparateWindow = false;
+        this.Folder = "Trend";
 
         this.manualyAppliedSettings = new string[] { DEVIATION, MAX_ZONE_HEIGHT, CONTROL_POINTS, MAX_BREAKOUTS, HISTORY_DEPTH, SHOW_ZZ };
 

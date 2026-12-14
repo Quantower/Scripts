@@ -70,6 +70,7 @@ public sealed class IndicatorMovingAverageEnvelope : Indicator, IWatchlistIndica
         this.AddLineSeries("Upper Band", Color.LightSeaGreen, 1, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        this.Folder = "Channels";
     }
 
     /// <summary>

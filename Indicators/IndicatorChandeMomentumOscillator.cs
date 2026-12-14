@@ -44,6 +44,7 @@ public sealed class IndicatorChandeMomentumOscillator : Indicator, IWatchlistInd
         this.AddLineLevel(50, "Up", Color.Blue, 1, LineStyle.Dash);
         this.AddLineLevel(-50, "Down", Color.Blue, 1, LineStyle.Dash);
         this.SeparateWindow = true;
+        this.Folder="Volatility";
     }
 
     /// <summary>

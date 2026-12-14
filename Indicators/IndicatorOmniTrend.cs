@@ -84,6 +84,7 @@ public class IndicatorOmniTrend : Indicator, IWatchlistIndicator
         this.downMarker = new IndicatorLineMarker(this.LinesSeries[1].Color, IndicatorLineMarkerIconType.DownArrow, IndicatorLineMarkerIconType.None);
 
         this.SeparateWindow = false;
+        this.Folder = "Trend";
     }
 
     #region Overrides

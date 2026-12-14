@@ -83,6 +83,7 @@ public class IndicatorDeltaDots : Indicator, IVolumeAnalysisIndicator
     {
         Name = "Delta Dots";
         SeparateWindow = false;
+        this.Folder="Volume";
 
         this.askDominantBrush = new SolidBrush(Color.FromArgb(90, Color.Green));
         this.bidDominantBrush = new SolidBrush(Color.FromArgb(90, Color.Red));

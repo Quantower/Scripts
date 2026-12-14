@@ -52,6 +52,7 @@ public sealed class IndicatorStochasticRelativeStrengthIndex : Indicator, IWatch
         this.AddLineLevel(20, "down", Color.Gray, 1, LineStyle.Dot);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     /// <summary>

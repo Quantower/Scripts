@@ -41,6 +41,8 @@ public sealed class IndicatorGaps : Indicator
 
         this.upBrush = new SolidBrush(Color.Green);
         this.downBrush = new SolidBrush(Color.Red);
+
+        this.Folder = "Channels";
     }
     protected override void OnInit()
     {

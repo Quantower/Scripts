@@ -34,6 +34,7 @@ namespace Relative_Volume
             this.Name = "Relative Volume";
             this.AddLineSeries("Relative Volume Line", Color.CadetBlue, 1, LineStyle.Histogramm);
             this.SeparateWindow = true;
+            this.Folder="Volume";
         }
 
         protected override void OnInit()

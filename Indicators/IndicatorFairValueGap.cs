@@ -71,6 +71,7 @@ public sealed class IndicatorFairValueGap : Indicator
     {
         Name = "Fair Value Gap";
         SeparateWindow = false;
+        this.Folder = "Channels";
         this.upBorderOptions = new LineOptions();
         this.downBorderOptions = new LineOptions();
         this.upHalfLineOptions = new LineOptions();

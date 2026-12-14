@@ -159,7 +159,7 @@ public class IndicatorDivergenceDetector : Indicator
         this.bearishPatternIndexes = new List<int>();
 
         this.divergenceRanges = new List<DivergenceRange>();
-
+        this.Folder = "Oscillators";
         this.RegularBullishLineStyle = new LineOptions()
         {
             Color = Color.Green,

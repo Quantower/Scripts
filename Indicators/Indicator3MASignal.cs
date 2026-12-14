@@ -50,6 +50,7 @@ public sealed class Indicator3MASignal : Indicator, IWatchlistIndicator
         this.BarsInterval = 1;
 
         this.SeparateWindow = true;
+        this.Folder="Moving averages";
 
         // Define one line with particular parameters 
         this.AddLineSeries("3MASignal", Color.Orange, 5, LineStyle.Histogramm);

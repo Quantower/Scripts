@@ -74,6 +74,7 @@ public sealed class IndicatorBollingerBandsFlat : Indicator, IWatchlistIndicator
         this.AddLineLevel(0, "0'Line", Color.Aqua, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder = "Channels";
     }
 
     /// <summary>

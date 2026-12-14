@@ -62,6 +62,7 @@ public sealed class IndicatorStochasticSlow : Indicator, IWatchlistIndicator
         this.AddLineLevel(20, "down", Color.Yellow, 1, LineStyle.Dash);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     /// <summary>

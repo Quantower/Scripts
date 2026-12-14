@@ -54,6 +54,7 @@ public class IndicatorATRTrailingStopWithFibRetracements : Indicator
         AddLineSeries("fib3", Color.Gray, 1, LineStyle.Solid);
         // By default indicator will be applied on main window of the chart
         SeparateWindow = false;
+        this.Folder="Volatility";
     }
 
     protected override void OnInit()

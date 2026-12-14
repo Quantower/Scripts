@@ -40,6 +40,7 @@ public sealed class IndicatorFundingRates : Indicator
 
         this.AddLineSeries("FundingRate", Color.Green, 2);
         this.SeparateWindow = true;
+        this.Folder="Bars data";
 
         this.fundingPen = new Pen(this.fundingLineOptions.Color)
         {

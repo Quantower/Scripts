@@ -45,6 +45,7 @@ public sealed class IndicatorMomentum : Indicator, IWatchlistIndicator
         this.AddLineLevel(0, "Threshold Line", Color.Gray, 1, LineStyle.Dot);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     /// <summary>

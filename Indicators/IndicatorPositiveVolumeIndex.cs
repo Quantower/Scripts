@@ -49,6 +49,7 @@ public sealed class IndicatorPositiveVolumeIndex : Indicator, IWatchlistIndicato
         this.AddLineSeries("PVI'Line", Color.Blue, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder="Volume";
     }
 
     /// <summary>

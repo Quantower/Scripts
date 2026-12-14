@@ -50,6 +50,7 @@ public class IndicatorHullMovingAverage : Indicator, IWatchlistIndicator
         this.Name = "Hull Moving Average";
         this.AddLineSeries("HMA", Color.Orange, 2, LineStyle.Dash);
         this.SeparateWindow = false;
+        this.Folder="Moving averages";
     }
 
     #region Overrides

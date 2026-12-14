@@ -80,6 +80,7 @@ public class IndicatorRelativeStrengthIndexSmoothed : Indicator, IWatchlistIndic
         this.AddLineLevel(50d, "Middle level", Color.Gray, 1, LineStyle.Dash);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     protected override void OnInit()

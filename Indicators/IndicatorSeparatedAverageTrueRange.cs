@@ -57,6 +57,7 @@ public sealed class IndicatorSeparatedAverageTrueRange : Indicator
         this.LinesSeries[0].Visible = this.LinesSeries[1].Visible = false;
 
         this.SeparateWindow = true;
+        this.Folder="Volatility";
     }
 
     protected override void OnInit()

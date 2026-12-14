@@ -46,6 +46,7 @@ public sealed class IndicatorPolynomialRegressionChannel : Indicator
     {
         this.Name = "Polynomial Regression Channel";
         this.SeparateWindow = false;
+        this.Folder = "Channels";
         this.MaPeriod = 20;
         this.SourcePrice = PriceType.Close;
         this.MaType = MaMode.SMA;

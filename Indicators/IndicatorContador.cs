@@ -69,6 +69,7 @@ public class IndicatorContador : Indicator
             Alignment = StringAlignment.Far,
             LineAlignment = StringAlignment.Far
         };
+        this.Folder="Volume";
     }
 
     protected override void OnInit()

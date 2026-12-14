@@ -61,6 +61,7 @@ public class IndicatorSchaffTrendCycle : Indicator
     {
         this.Name = "Schaff Trend Cycle";
         this.SeparateWindow = true;
+        this.Folder = "Trend";
 
         this.MaType = MaMode.SMA;
         this.SourcePrice = PriceType.Close;

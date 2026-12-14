@@ -31,7 +31,7 @@ public class IndicatorSquareLevels : Indicator
 
         this.showLabels = true;
         this.LevelCount = 10;
-
+        this.Folder="Ganns";
         this.defaultFont = new Font("Verdana", 8, FontStyle.Regular);
         this.containersCache = new Dictionary<string, SquareLevelContainer>()
         {

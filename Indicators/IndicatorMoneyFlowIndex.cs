@@ -40,6 +40,7 @@ public sealed class IndicatorMoneyFlowIndex : Indicator, IWatchlistIndicator
         this.AddLineLevel(50d, "Middle", Color.Gray, 1, LineStyle.Dot);
 
         this.SeparateWindow = true;
+        this.Folder="Volume";
     }
 
     /// <summary>

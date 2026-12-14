@@ -30,6 +30,7 @@ public sealed class IndicatorPriceChannel : Indicator, IWatchlistIndicator
         this.AddLineSeries("Lowest", Color.CadetBlue, 2, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        this.Folder = "Channels";
     }
 
     /// <summary>

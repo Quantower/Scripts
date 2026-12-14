@@ -64,6 +64,7 @@ public sealed class IndicatorBollingerBands : Indicator, IWatchlistIndicator
         this.AddLineSeries("Lower Band", Color.Green, 2, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        this.Folder = "Channels";
     }
 
     /// <summary>

@@ -35,6 +35,7 @@ public class IndicatorSpeedOfTape : Indicator, IVolumeAnalysisIndicator
         AddLineSeries("Speed", Color.CadetBlue, 1, LineStyle.Histogramm);
         AddLineSeries("Control Line", Color.Green, 1, LineStyle.Solid);
         SeparateWindow = true;
+        this.Folder="Volume";
 
         this.font = new Font("Verdana", 10, FontStyle.Regular, GraphicsUnit.Point);
         this.centerCenterSF = new StringFormat()

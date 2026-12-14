@@ -36,6 +36,7 @@ public sealed class IndicatorKairiRelativeIndex : Indicator, IWatchlistIndicator
         this.AddLineLevel(0, "0'Line", Color.Gray, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     /// <summary>

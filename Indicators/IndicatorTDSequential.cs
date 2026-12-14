@@ -164,6 +164,8 @@ public class IndicatorTDSequential : Indicator
         this.AddLineSeries("Down", this.DefaultDownColor, 1, LineStyle.Histogramm).Visible = false;
         this.AddLineSeries("Down Countdown", this.CountdownDownColor, 1, LineStyle.Histogramm).Visible = false;
         this.AddLineSeries("Up Countdown", this.CountdownUpColor, 1, LineStyle.Histogramm).Visible = false;
+
+        this.Folder = "Trend";
     }
 
 

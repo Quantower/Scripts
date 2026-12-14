@@ -37,6 +37,7 @@ public sealed class IndicatorOpenInterest : Indicator, IWatchlistIndicator
 
         this.MaPeriod = 10;
         this.SeparateWindow = true;
+        this.Folder="Bars data";
 
         // Defines line on demand with particular parameters.
         this.AddLineSeries("OpenInterest", Color.Green, 2, LineStyle.Solid);

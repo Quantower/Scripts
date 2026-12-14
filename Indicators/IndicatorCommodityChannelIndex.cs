@@ -67,6 +67,7 @@ public sealed class IndicatorCommodityChannelIndex : Indicator, IWatchlistIndica
         this.AddLineLevel(-100, "-100", Color.Gray, 1, LineStyle.Solid);
         this.AddLineLevel(-150, "-150", Color.Gray, 1, LineStyle.Solid);
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     /// <summary>

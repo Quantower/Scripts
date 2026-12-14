@@ -100,6 +100,7 @@ public class IndicatorTradersDynamicIndex : Indicator, IWatchlistIndicator
         AddLineLevel(32, "", Color.Gray, 1, LineStyle.Dash);
 
         SeparateWindow = true;
+        this.Folder = "Trend";
     }
 
     public int MinHistoryDepths => Enumerable.Max(new int[] { VolatilityBand, FastMaOnRSIPeriod, SlowMAOnRSIPeriod }) + Period;

@@ -56,6 +56,7 @@ public sealed class IndicatorDirectionalMovementIndex : Indicator, IWatchlistInd
         this.AddLineSeries("Plus", Color.DodgerBlue, 1, LineStyle.Solid);
         this.AddLineSeries("Minus", Color.Red, 1, LineStyle.Solid);
         this.SeparateWindow = true;
+        this.Folder = "Trend";
     }
 
     /// <summary>

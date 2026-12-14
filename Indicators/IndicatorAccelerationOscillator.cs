@@ -37,6 +37,7 @@ public sealed class IndicatorAccelerationOscillator : Indicator, IWatchlistIndic
         // Defines line on demand with particular parameters.
         this.AddLineSeries("AC'Line", Color.Gray, 2, LineStyle.Histogramm);
         this.SeparateWindow = true;
+        Folder = "Oscillators";
     }
 
     /// <summary>

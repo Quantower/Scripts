@@ -66,6 +66,7 @@ public sealed class IndicatorStandardDeviation : Indicator, IWatchlistIndicator
         this.AddLineSeries("SD'Line", Color.Blue, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder="Volatility";
     }
 
     /// <summary>

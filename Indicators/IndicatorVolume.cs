@@ -96,6 +96,7 @@ public sealed class IndicatorVolume : Indicator, IWatchlistIndicator
         this.AddLineSeries("Volume", Color.Gray, 2, LineStyle.Histogramm);
         this.AddLineSeries("Smooth volume", Color.Orange, 2, LineStyle.Solid);
         this.SeparateWindow = true;
+        this.Folder="Bars data";
 
         this.pairColor = new PairColor()
         {

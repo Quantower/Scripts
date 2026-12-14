@@ -50,6 +50,7 @@ public class IndicatorDepthOfBidAsk : Indicator
         this.AddLineSeries("Bids depth", Color.FromArgb(55, 219, 186), 2, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder="Volume";
     }
 
     #region Base overrides

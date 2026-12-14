@@ -407,6 +407,7 @@ public class IndicatorPivotPoint : Indicator, IWatchlistIndicator
     {
         this.Name = "Pivot Point";
         this.SeparateWindow = false;
+        this.Folder = "Trend";
 
         this.PPLineOptions = CreateLineOptions(enabled: true, color: Color.Gray, style: LineStyle.Solid, width: 1);
 

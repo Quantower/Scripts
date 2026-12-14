@@ -54,6 +54,7 @@ public sealed class IndicatorPercentagePriceOscillator : Indicator, IWatchlistIn
         this.AddLineLevel(0, "0'Line", Color.Gray, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     /// <summary>

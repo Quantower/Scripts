@@ -31,6 +31,7 @@ namespace IndicatorTTMSqueeze
         {
             this.Name = "TTM Squeeze";
             this.SeparateWindow = true;
+            this.Folder="Volatility";
             this.AddLineSeries("Impulse", Color.CadetBlue, 1, LineStyle.Histogramm);
         }
 

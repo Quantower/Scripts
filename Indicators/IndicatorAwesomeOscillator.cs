@@ -38,6 +38,7 @@ public sealed class IndicatorAwesomeOscillator : Indicator, IWatchlistIndicator
         // Defines line on demand with particular parameters.
         this.AddLineSeries("AO", Color.Gray, 2, LineStyle.Histogramm);
         this.SeparateWindow = true;
+        Folder = "Oscillators";
     }
 
     /// <summary>

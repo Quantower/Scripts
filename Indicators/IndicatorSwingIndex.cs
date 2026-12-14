@@ -43,6 +43,7 @@ public sealed class IndicatorSwingIndex : Indicator, IWatchlistIndicator
         this.AddLineSeries("SI", Color.DodgerBlue, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder = "Trend";
     }
 
     /// <summary>

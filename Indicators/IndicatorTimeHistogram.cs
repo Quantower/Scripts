@@ -42,6 +42,7 @@ internal class IndicatorTimeHistogram : Indicator, IVolumeAnalysisIndicator
         this.AddLineSeries("Histogram", Color.DodgerBlue, 3, LineStyle.Histogramm);
 
         this.SeparateWindow = true;
+        this.Folder="Volume";
     }
 
     protected override void OnUpdate(UpdateArgs args)

@@ -98,6 +98,7 @@ public sealed class IndicatorMovingAverageConvergenceDivergence : Indicator, IWa
         this.AddLineSeries("MACD", Color.DodgerBlue, 1, LineStyle.Solid);
         this.AddLineSeries("Signal", Color.Red, 1, LineStyle.Solid);
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
 
         this.level1_Color = Color.FromArgb(0, 178, 89);
         this.level2_Color = Color.FromArgb(50, this.level1_Color);

@@ -22,6 +22,7 @@ public class IndicatorRelativeVigorIndex : Indicator
 
         // By default indicator will be applied on main window of the chart
         SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     protected override void OnInit()

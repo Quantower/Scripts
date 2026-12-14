@@ -54,6 +54,7 @@ public class IndicatorTripleExponentialAverage : Indicator, IWatchlistIndicator
         this.AddLineLevel(0d, "Zero line", Color.Gray, 1, LineStyle.Dot);
 
         this.SeparateWindow = true;
+        this.Folder="Moving averages";
     }
 
     protected override void OnInit()

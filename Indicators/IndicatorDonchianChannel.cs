@@ -49,6 +49,7 @@ public class IndicatorDonchianChannel : Indicator, IWatchlistIndicator
         this.AddLineSeries("Lower line", Color.Red, 2, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        this.Folder = "Channels";
     }
 
     protected override void OnInit()

@@ -33,6 +33,7 @@ namespace TrendIndicators
         {
             this.Name = "MESA Adaptive Moving Average";
             this.SeparateWindow = false;
+            this.Folder = "Trend";
 
             this.AddLineSeries("MAMA", Color.Red, 1, LineStyle.Solid);
             this.AddLineSeries("FAMA", Color.CadetBlue, 1, LineStyle.Solid);

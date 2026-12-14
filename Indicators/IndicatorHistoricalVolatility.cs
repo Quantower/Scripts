@@ -64,6 +64,7 @@ public sealed class IndicatorHistoricalVolatility : Indicator
         this.AddLineSeries("HV", Color.Red, 2, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder="Volatility";
     }
 
     public override IList<SettingItem> Settings

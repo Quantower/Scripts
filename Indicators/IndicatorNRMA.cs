@@ -79,6 +79,7 @@ public class IndicatorNRMA : Indicator
         this.circleMarker = new IndicatorLineMarker(this.LinesSeries[1].Color, IndicatorLineMarkerIconType.None, IndicatorLineMarkerIconType.FillCircle);
 
         this.SeparateWindow = false;
+        this.Folder = "Trend";
     }
 
     protected override void OnInit()

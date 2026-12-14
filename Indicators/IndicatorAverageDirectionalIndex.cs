@@ -33,6 +33,7 @@ public sealed class IndicatorAverageDirectionalIndex : Indicator, IWatchlistIndi
         this.AddLineSeries("-DI'Line", Color.Red, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder = "Trend";
     }
 
     protected override void OnInit()

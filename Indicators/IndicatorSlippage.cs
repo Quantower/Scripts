@@ -51,6 +51,7 @@ public class IndicatorSlippage : Indicator
         this.AddLineLevel(0d, "Zero line", Color.Gray, 2, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
         this.FileFullPath = Path.Combine(Directory.GetCurrentDirectory(), "slippage.csv");
 
         this.Brush = new SolidBrush(Color.Orange);

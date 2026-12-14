@@ -27,6 +27,7 @@ public class IndicatorPinBar : Indicator
 
         SeparateWindow = false;
         UpdateType = IndicatorUpdateType.OnBarClose;
+        this.Folder="Volume";
     }
 
     protected override void OnInit()

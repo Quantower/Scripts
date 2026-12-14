@@ -66,6 +66,7 @@ public class IndicatorHistoricalMinMaxChange : Indicator, IWatchlistIndicator
         this.FromDateTime = Core.Instance.TimeUtils.DateTimeUtcNow.Date.AddYears(-1);
 
         this.SeparateWindow = true;
+        this.Folder = "Channels";
     }
 
     #region Overrides

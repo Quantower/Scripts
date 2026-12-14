@@ -65,6 +65,7 @@ namespace ChanneIsIndicators
         {
             this.Name = "Order Blocks / Breaker Blocks and Mitigation Block";
             this.SeparateWindow = false;
+            this.Folder = "Channels";
 
             this.bullBorderOptions = new LineOptions { Color = Color.Blue, Width = 1, WithCheckBox = false };
             this.bearBorderOptions = new LineOptions { Color = Color.Orange, Width = 1, WithCheckBox = false };

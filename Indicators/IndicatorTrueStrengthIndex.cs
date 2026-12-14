@@ -55,6 +55,7 @@ public sealed class IndicatorTrueStrengthIndex : Indicator, IWatchlistIndicator
         this.AddLineSeries("TSI", Color.Orange, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     /// <summary>

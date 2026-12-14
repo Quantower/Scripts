@@ -33,6 +33,7 @@ public class IndicatorPowerBars : Indicator
     {
         Name = "Power Bars";
         SeparateWindow = false;
+        this.Folder="Volume";
     }
     protected override void OnInit()
     {

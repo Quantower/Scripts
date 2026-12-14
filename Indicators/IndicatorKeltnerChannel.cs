@@ -70,6 +70,8 @@ public sealed class IndicatorKeltnerChannel : Indicator, IWatchlistIndicator
         this.AddLineSeries("MA'Line", Color.Coral, 1, LineStyle.Solid);
         this.AddLineSeries("+ATR'Line", Color.Red, 1, LineStyle.Solid);
         this.AddLineSeries("-ATR'Line", Color.Purple, 1, LineStyle.Solid);
+
+        this.Folder = "Channels";
     }
 
     /// <summary>

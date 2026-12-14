@@ -34,6 +34,7 @@ public class IndicatorVerticalLine : Indicator
     {
         Name = "Vertical Lines";
         SeparateWindow = false;
+        this.Folder = "Other";
     }
 
     protected override void OnInit()

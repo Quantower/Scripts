@@ -30,6 +30,7 @@ public class IndicatorCamarilla : Indicator
         AddLineSeries("S4", Color.Green, 1, LineStyle.Solid);
 
         SeparateWindow = false;
+        this.Folder = "Trend";
     }
 
     protected override void OnInit()

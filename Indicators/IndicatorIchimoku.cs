@@ -55,6 +55,7 @@ public sealed class IndicatorIchimoku : Indicator, IWatchlistIndicator
         this.AddLineSeries("Chinkou Span", Color.FromArgb(255, 153, 0), 1, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        this.Folder = "Trend";
     }
 
     /// <summary>

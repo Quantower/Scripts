@@ -83,6 +83,7 @@ public class IndicatorDeltaRotation : Indicator, IVolumeAnalysisIndicator
             LineAlignment = StringAlignment.Center
         };
         this.SeparateWindow = true;
+        this.Folder="Volume";
     }
 
     #region Overrides

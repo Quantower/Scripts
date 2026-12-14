@@ -66,6 +66,7 @@ public sealed class IndicatorQstick : Indicator, IWatchlistIndicator
         this.AddLineSeries("Smoothing line", Color.IndianRed, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     /// <summary>

@@ -51,6 +51,7 @@ public class IndicatorRoundNumbers : Indicator
 
         this.OnBackGround = true;
         this.SeparateWindow = false;
+        this.Folder = "Channels";
     }
 
     #region Overrides

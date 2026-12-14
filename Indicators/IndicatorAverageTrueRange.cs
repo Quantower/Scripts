@@ -52,6 +52,7 @@ public sealed class IndicatorAverageTrueRange : Indicator, IWatchlistIndicator
         this.AddLineSeries("ATR", Color.CadetBlue, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder="Volatility";
     }
 
     /// <summary>

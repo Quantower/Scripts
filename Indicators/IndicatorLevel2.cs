@@ -190,6 +190,8 @@ public class IndicatorLevel2 : Indicator
         this.mboFilter = 0;
         this.UseHighlight = false;  
         this.mboItemHighlightValue = 0;
+
+        this.Folder="Volume";
     }
 
     #region Overrides

@@ -91,6 +91,7 @@ public sealed class IndicatorGuppyMultipleMovingAverage : Indicator, IWatchlistI
         this.AddLineSeries("Slow MA 6", Color.DodgerBlue, 1, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        this.Folder="Moving averages";
         this.periodsArray = this.GetPeriodsArray();
     }
 

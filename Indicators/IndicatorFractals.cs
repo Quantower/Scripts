@@ -56,6 +56,7 @@ public class IndicatorFractals : Indicator
         AddLineSeries("HighLine", Color.DarkOliveGreen, 1, LineStyle.Points);
         AddLineSeries("LowLine", Color.IndianRed, 1, LineStyle.Points);
         SeparateWindow = false;
+        this.Folder = "Trend";
     }
 
     protected override void OnInit()

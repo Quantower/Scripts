@@ -81,6 +81,7 @@ public class IndicatorStochasticMomentumIndex : Indicator, IWatchlistIndicator
         this.AddLineLevel(-40d, "Down level", Color.DimGray, 1, LineStyle.DashDot);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     protected override void OnInit()

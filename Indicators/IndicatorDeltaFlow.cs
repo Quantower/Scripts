@@ -42,6 +42,7 @@ public class IndicatorDeltaFlow : Indicator, IVolumeAnalysisIndicator, IWatchlis
             Text2 = loc._("Down")
         };
         this.SeparateWindow = true;
+        this.Folder="Volume";
     }
 
     #region Overrides

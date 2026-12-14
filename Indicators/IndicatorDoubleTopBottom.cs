@@ -30,6 +30,7 @@ public class IndicatorDoubleTopBottom : Indicator
         : base()
     {
         this.Name = "Double Top/Bottom";
+        this.Folder = "Trend";
     }
     protected override void OnInit()
     { }

@@ -162,6 +162,7 @@ namespace IndicatorPowerOfThree
         {
             this.Name = "Power of Three";
             this.SeparateWindow = false;
+            this.Folder = "Trend";
             this.growingCandleBrush = new SolidBrush(Color.FromArgb(85, Color.DarkGreen));
             this.decreasingCandleBrush = new SolidBrush(Color.FromArgb(85, Color.IndianRed));
             this.dojiCandleBrush = new SolidBrush(Color.FromArgb(85, Color.Gray));

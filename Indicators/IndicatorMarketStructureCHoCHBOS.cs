@@ -50,6 +50,7 @@ namespace IndicatorMarketStructureCHoCHBOS
         {
             Name = "Market Structure CHoCH/BOS (Fractal)";
             SeparateWindow = false;
+            this.Folder = "Trend";
 
             this.BearishPen = new Pen(Color.Red);
             this.BullishPen = new Pen(Color.Green);

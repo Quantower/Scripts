@@ -74,6 +74,7 @@ public class IndicatorHighLow : Indicator, IWatchlistIndicator
         this.AddLineSeries("Low line", Color.FromArgb(33, 150, 243), 2, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        this.Folder = "Channels";
         this.font = new Font("Tahoma", 8, FontStyle.Bold);
 
         this.UpdateBrushes();

@@ -48,6 +48,7 @@ public sealed class IndicatorZigZag : Indicator
         this.AddLineSeries("ZZ'Line", Color.Yellow, 2, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        this.Folder = "Trend";
 
         this.isLabelVisible = true;
         this.upLabelColor = Color.Green;

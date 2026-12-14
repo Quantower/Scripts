@@ -66,6 +66,7 @@ namespace IndicatorSwing
         {
             this.Name = "Swing";
             this.SeparateWindow = false;
+            this.Folder = "Trend";
 
             this.TopLineOptions = CreateDefaultLineOptions(Color.Green);
             this.BottomLineOptions = CreateDefaultLineOptions(Color.Red);

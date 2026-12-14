@@ -33,6 +33,7 @@ public sealed class IndicatorAroon : Indicator, IWatchlistIndicator
         this.AddLineLevel(30, "Lower Limit", Color.Red, 1, LineStyle.Dot);
 
         this.SeparateWindow = true;
+        Folder = "Oscillators";
     }
 
     /// <summary>

@@ -318,6 +318,7 @@ public class IndicatorDailyOHLC : Indicator
 
         this.AllowFitAuto = true;
         this.SeparateWindow = false;
+        this.Folder = "Channels";
         this.LabelAlignment = NativeAlignment.Right;
         this.ShowLabel = true;
         this.labelFormat = 1;

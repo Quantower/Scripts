@@ -41,6 +41,7 @@ internal class IndicatorFundingRate : Indicator
         this.AddLineSeries("line", Color.Orange, 2, LineStyle.Solid);
         this.fundindRates = new Dictionary<int, decimal>();
         this.SeparateWindow = true;
+        this.Folder="Volatility";
     }
 
     protected override void OnInit()

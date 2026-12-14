@@ -92,6 +92,7 @@ public sealed class IndicatorRelativeStrengthIndex : Indicator, IWatchlistIndica
         this.AddLineLevel(50, "Middle Limit", Color.Gray, 1, LineStyle.Solid);
 
         this.SeparateWindow = true;
+        this.Folder = "Oscillators";
     }
 
     /// <summary>

@@ -30,6 +30,7 @@ public class IndicatorAbnormalVolume : Indicator, IWatchlistIndicator
         this.AddLineSeries("Main Line", Color.CadetBlue, 1, LineStyle.Histogramm);
         this.AddLineSeries("Signal Line", Color.CadetBlue, 1, LineStyle.Solid);
         this.SeparateWindow = true;
+        this.Folder="Volume";
     }
 
     protected override void OnInit()

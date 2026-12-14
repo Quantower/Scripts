@@ -29,6 +29,7 @@ public sealed class IndicatorPivotPointMovingAverage : Indicator, IWatchlistIndi
         this.AddLineSeries("PPMA", Color.Yellow, 1, LineStyle.Solid);
 
         this.SeparateWindow = false;
+        this.Folder="Moving averages";
     }
 
     /// <summary>

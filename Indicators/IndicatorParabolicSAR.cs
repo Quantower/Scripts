@@ -57,6 +57,7 @@ public sealed class IndicatorParabolicSAR : Indicator, IWatchlistIndicator
         this.AddLineSeries("SAR", Color.Firebrick, 4, LineStyle.Points);
 
         this.SeparateWindow = false;
+        this.Folder = "Trend";
     }
 
     /// <summary>

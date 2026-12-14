@@ -33,6 +33,7 @@ public class IndicatorDemandIndex : Indicator
         this.AddLineSeries("Smoothed Line", Color.IndianRed, 1, LineStyle.Solid);
         this.AddLineSeries("Control Line", Color.White, 1, LineStyle.Solid);
         this.SeparateWindow = true;
+        this.Folder="Moving averages";
     }
 
     protected override void OnInit()

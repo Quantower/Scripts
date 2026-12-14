@@ -44,6 +44,7 @@ public sealed class IndicatorRegressionLine : Indicator, IWatchlistIndicator
         // Defines line on demand with particular parameters.
         this.AddLineSeries("Regression Line", Color.Blue, 1, LineStyle.Solid);
         this.SeparateWindow = false;
+        this.Folder="Moving averages";
     }
     /// <summary>
     /// This function will be called after creating an indicator as well as after its input params reset or chart (symbol or timeframe) updates.
