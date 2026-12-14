@@ -180,6 +180,7 @@ public class PinBarRatio : Indicator, IWatchlistIndicator
 
         AddLineSeries("Ratio", Color.DarkOliveGreen, 1, LineStyle.Solid);
         SeparateWindow = true;
+        this.Folder="Volume";
     }
 
     protected override void OnInit()
